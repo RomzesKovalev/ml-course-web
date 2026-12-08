@@ -1,1 +1,136 @@
 
+@startuml
+
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 45
+
+skinparam class {
+    BackgroundColor #EAF2F8
+    BorderColor #34495E
+    ArrowColor #34495E
+}
+
+hide circle
+hide methods
+
+title ER-диаграмма базы данных\nвеб-проекта «Машинное обучение»
+
+entity "accounts_user" as User {
+    * id : BIGINT <<PK>>
+    --
+    * username : VARCHAR(150) <<UQ>>
+    * email : VARCHAR(254)
+    * password : VARCHAR(128)
+    * role : VARCHAR(20)
+    * date_joined : TIMESTAMPTZ
+}
+
+entity "courses_course" as Course {
+    * id : BIGINT <<PK>>
+    --
+    * title : VARCHAR(200)
+    description : TEXT
+    * slug : VARCHAR(200) <<UQ>>
+    * is_published : BOOLEAN
+}
+
+entity "courses_module" as Module {
+    * id : BIGINT <<PK>>
+    --
+    * course_id : BIGINT <<FK>>
+    * title : VARCHAR(200)
+    description : TEXT
+    * order : INTEGER
+}
+
+entity "courses_lesson" as Lesson {
+    * id : BIGINT <<PK>>
+    --
+    * module_id : BIGINT <<FK>>
+    * title : VARCHAR(200)
+    * content : TEXT
+    * order : INTEGER
+    * is_published : BOOLEAN
+}
+
+entity "demos_demo" as Demo {
+    * id : BIGINT <<PK>>
+    --
+    * lesson_id : BIGINT <<FK>>
+    * title : VARCHAR(200)
+    * demo_type : VARCHAR(50)
+    * parameters : JSONB
+}
+
+entity "sandbox_sandboxdataset" as Dataset {
+    * id : BIGINT <<PK>>
+    --
+    * owner_id : BIGINT <<FK>>
+    * file : VARCHAR(255)
+    * rows_count : INTEGER
+    * columns_count : INTEGER
+    * uploaded_at : TIMESTAMPTZ
+}
+
+entity "sandbox_sandboxrun" as Run {
+    * id : BIGINT <<PK>>
+    --
+    * dataset_id : BIGINT <<FK>>
+    * target_variable : VARCHAR(255)
+    * model_type : VARCHAR(50)
+    * parameters : JSONB
+    * metrics : JSONB
+    * created_at : TIMESTAMPTZ
+}
+
+package "Весна" {
+
+    entity "tasks_task" as Task {
+        * id : BIGINT <<PK>>
+        --
+        * lesson_id : BIGINT <<FK>>
+        * title : VARCHAR(200)
+        * description : TEXT
+        * correct_answer : TEXT
+        * max_score : INTEGER
+    }
+
+    entity "tasks_submission" as Submission {
+        * id : BIGINT <<PK>>
+        --
+        * task_id : BIGINT <<FK>>
+        * user_id : BIGINT <<FK>>
+        * answer : TEXT
+        * score : INTEGER
+        * is_correct : BOOLEAN
+        * submitted_at : TIMESTAMPTZ
+    }
+}
+
+Course ||--o{ Module
+Module ||--o{ Lesson
+Lesson ||--o{ Demo
+
+User ||--o{ Dataset
+Dataset ||--o{ Run
+
+Lesson ||--o{ Task
+Task ||--o{ Submission
+User ||--o{ Submission
+
+legend bottom
+    PK — первичный ключ
+    FK — внешний ключ
+    UQ — уникальное значение
+    * — обязательное поле
+    JSONB — хранение структурированных данных
+endlegend
+
+@enduml
+
