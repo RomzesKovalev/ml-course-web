@@ -1,1 +1,64 @@
 
+@startuml
+top to bottom direction
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam packageStyle rectangle
+
+title Диаграмма компонентов веб-проекта\n«Машинное обучение»
+
+component "Браузер пользователя\nHTML, CSS, Bootstrap 5.3\nHTMX 2, plotly.js, KaTeX" as Browser
+
+component "Nginx" as Nginx
+component "Gunicorn" as Gunicorn
+
+package "Django 5.2" as Django {
+
+    component "accounts\nАвторизация и пользователи" as Accounts
+    component "courses\nУчебные материалы" as Courses
+    component "demos\nДемонстрации" as Demos
+    component "sandbox\nПесочница" as Sandbox
+
+    component "Шаблоны Django\nHTML и HTMX-фрагменты" as Templates
+
+    Accounts -[hidden]right- Courses
+    Courses -[hidden]right- Demos
+    Demos -[hidden]right- Sandbox
+
+    Courses -down-> Templates
+}
+
+component "ml_core\n\nregression.py\nclassification.py\nknn.py\nclustering.py\neda.py" as MLCore <<package>>
+
+component "NumPy\nscikit-learn\npandas" as Libraries
+
+component "Plotly.py\nФормирование графиков" as Plotly
+
+database "PostgreSQL 16" as DB
+database "Кеш Django" as Cache
+folder "Хранилище\nCSV-файлов" as Storage
+
+Browser -down-> Nginx : HTTP / HTTPS
+Nginx -down-> Gunicorn : HTTP
+Gunicorn -down-> Django : WSGI
+
+Django -down-> DB : Django ORM
+
+Demos -down-> MLCore
+Sandbox -down-> MLCore
+
+Demos -down-> Cache
+Sandbox -down-> Storage
+
+Demos --> Plotly
+Sandbox --> Plotly
+
+MLCore -down..> Libraries
+
+@enduml
+
