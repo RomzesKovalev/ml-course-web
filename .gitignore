@@ -9,6 +9,7 @@ virtualenv/
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
