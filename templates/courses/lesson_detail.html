@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+
+<nav aria-label="Навигация">
+    <ol class="breadcrumb">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'home' %}">
+                Учебные модули
+            </a>
+        </li>
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'courses:module_detail' lesson.module.course.slug lesson.module.slug %}">
+                Модуль {{ lesson.module.order }}
+            </a>
+        </li>
+
+        <li class="breadcrumb-item active">
+            Урок {{ lesson.order }}
+        </li>
+
+    </ol>
+</nav>
+
+<article class="bg-white rounded-3 shadow-sm p-4">
+
+    <p class="text-primary">
+        Модуль {{ lesson.module.order }} · Урок {{ lesson.order }}
+    </p>
+
+    <h1 class="mb-4">
+        {{ lesson.title }}
+    </h1>
+
+    <div class="lesson-content">
+        {{ lesson.content|linebreaks }}
+    </div>
+
+</article>
+
+<a href="{% url 'courses:module_detail' lesson.module.course.slug lesson.module.slug %}"
+   class="btn btn-outline-secondary mt-4">
+    Вернуться к модулю
+</a>
+
+{% endblock %}

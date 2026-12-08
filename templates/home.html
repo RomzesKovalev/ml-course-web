@@ -5,7 +5,7 @@
 
 {% block content %}
 
-<section class="bg-white rounded-3 shadow-sm p-5 mb-4">
+<section class="bg-white rounded-3 shadow-sm p-5 mb-5">
 
     <h1 class="display-5 fw-bold">
         Машинное обучение
@@ -17,68 +17,116 @@
     </p>
 
     <p>
-        Изучайте теорию, экспериментируйте с параметрами
-        алгоритмов и анализируйте собственные наборы данных.
+        Изучайте теорию, экспериментируйте с алгоритмами
+        и анализируйте собственные наборы данных.
     </p>
 
-    {% if not user.is_authenticated %}
-        <a href="{% url 'accounts:register' %}"
-           class="btn btn-primary">
-            Начать обучение
-        </a>
-    {% endif %}
+    <a href="#modules" class="btn btn-primary">
+        Перейти к обучению
+    </a>
 
 </section>
 
-<div class="row g-4">
+<section id="modules" class="mb-5">
 
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h3 class="h5">Теория</h3>
-                <p>
-                    Учебные материалы, математические формулы
-                    и примеры применения алгоритмов.
-                </p>
-                <span class="badge text-bg-success">
-                    Доступно всем
-                </span>
-            </div>
+    <h2 class="mb-4">Учебные модули</h2>
+
+    {% for course in courses %}
+
+        <p class="text-secondary">
+            {{ course.description }}
+        </p>
+
+        <div class="row g-4">
+
+            {% for module in course.modules.all %}
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body d-flex flex-column">
+
+                            <small class="text-primary mb-2">
+                                Модуль {{ module.order }}
+                            </small>
+
+                            <h3 class="h5">
+                                {{ module.title }}
+                            </h3>
+
+                            <p class="text-secondary">
+                                {{ module.description }}
+                            </p>
+
+                            <a class="btn btn-outline-primary mt-auto"
+                               href="{% url 'courses:module_detail' course.slug module.slug %}">
+                                Открыть модуль
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <p>Учебные модули пока отсутствуют.</p>
+
+            {% endfor %}
+
         </div>
-    </div>
 
-    <div class="col-md-4">
+    {% empty %}
+
+        <div class="alert alert-info">
+            Учебные материалы пока не опубликованы.
+        </div>
+
+    {% endfor %}
+
+</section>
+
+<section class="row g-4">
+
+    <div class="col-md-6">
         <div class="card h-100 shadow-sm">
             <div class="card-body">
-                <h3 class="h5">Демонстрации</h3>
+
+                <h3 class="h5">Интерактивные демонстрации</h3>
+
                 <p>
-                    Интерактивное изучение алгоритмов
-                    машинного обучения.
+                    Изучайте поведение алгоритмов,
+                    изменяя их параметры.
                 </p>
+
                 <a href="{% url 'demos' %}"
                    class="btn btn-outline-primary">
-                    Перейти
+                    Перейти к демонстрациям
                 </a>
+
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-6">
         <div class="card h-100 shadow-sm">
             <div class="card-body">
+
                 <h3 class="h5">Песочница</h3>
+
                 <p>
-                    Загрузка собственных данных,
-                    обучение и оценка моделей.
+                    Загружайте собственные данные,
+                    обучайте модели и оценивайте результаты.
                 </p>
+
                 <a href="{% url 'sandbox' %}"
                    class="btn btn-outline-primary">
-                    Перейти
+                    Открыть песочницу
                 </a>
+
             </div>
         </div>
     </div>
 
-</div>
+</section>
 
 {% endblock %}
