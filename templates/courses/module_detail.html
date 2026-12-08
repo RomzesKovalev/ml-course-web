@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ module.title }}{% endblock %}
+
+{% block content %}
+
+<nav aria-label="Навигация">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{% url 'home' %}">Учебные модули</a>
+        </li>
+
+        <li class="breadcrumb-item active">
+            Модуль {{ module.order }}
+        </li>
+    </ol>
+</nav>
+
+<section class="bg-white rounded-3 shadow-sm p-4 mb-4">
+
+    <p class="text-primary">
+        Модуль {{ module.order }}
+    </p>
+
+    <h1>{{ module.title }}</h1>
+
+    <p class="lead">
+        {{ module.description }}
+    </p>
+
+</section>
+
+<h2 class="h4 mb-3">Уроки модуля</h2>
+
+<div class="list-group shadow-sm">
+
+    {% for lesson in lessons %}
+
+        <a href="{% url 'courses:lesson_detail' module.course.slug module.slug lesson.slug %}"
+           class="list-group-item list-group-item-action p-3">
+
+            Урок {{ lesson.order }}. {{ lesson.title }}
+
+        </a>
+
+    {% empty %}
+
+        <div class="alert alert-info">
+            Уроки этого модуля пока не опубликованы.
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<a href="{% url 'home' %}"
+   class="btn btn-outline-secondary mt-4">
+    Вернуться к каталогу
+</a>
+
+{% endblock %}

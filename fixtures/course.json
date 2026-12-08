@@ -1,0 +1,174 @@
+
+[
+    {
+        "model": "courses.course",
+        "pk": 1,
+        "fields": {
+            "title": "Машинное обучение",
+            "description": "Интерактивный курс по основам машинного обучения, анализу данных и применению алгоритмов.",
+            "slug": "machine-learning",
+            "is_published": true
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 1,
+        "fields": {
+            "course": 1,
+            "title": "Данные и разведочный анализ",
+            "description": "Типы данных, предобработка, описательная статистика и визуализация данных.",
+            "slug": "data-and-eda",
+            "order": 1
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 2,
+        "fields": {
+            "course": 1,
+            "title": "Линейная регрессия и градиентный спуск",
+            "description": "Линейные модели, функция потерь и методы оптимизации параметров.",
+            "slug": "linear-regression",
+            "order": 2
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 3,
+        "fields": {
+            "course": 1,
+            "title": "Классификация и логистическая регрессия",
+            "description": "Бинарная классификация, метрики качества, ROC-кривая и порог классификации.",
+            "slug": "classification",
+            "order": 3
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 4,
+        "fields": {
+            "course": 1,
+            "title": "Метод k ближайших соседей",
+            "description": "Алгоритм kNN, метрики расстояния и влияние количества соседей на результат.",
+            "slug": "knn",
+            "order": 4
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 5,
+        "fields": {
+            "course": 1,
+            "title": "Деревья решений и ансамбли",
+            "description": "Деревья решений, случайный лес и ансамблевые методы машинного обучения.",
+            "slug": "trees-and-ensembles",
+            "order": 5
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 6,
+        "fields": {
+            "course": 1,
+            "title": "Кластеризация",
+            "description": "Алгоритм k-means, определение центров кластеров и визуализация географических данных.",
+            "slug": "clustering",
+            "order": 6
+        }
+    },
+    {
+        "model": "courses.module",
+        "pk": 7,
+        "fields": {
+            "course": 1,
+            "title": "Переобучение и кросс-валидация",
+            "description": "Обобщающая способность моделей, переобучение и методы оценки качества.",
+            "slug": "overfitting-and-validation",
+            "order": 7
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 1,
+        "fields": {
+            "module": 1,
+            "title": "Основы анализа данных",
+            "slug": "data-analysis",
+            "content": "Учебный материал находится в разработке.",
+            "order": 1,
+            "is_published": true
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 2,
+        "fields": {
+            "module": 2,
+            "title": "Линейная регрессия и градиентный спуск",
+            "slug": "gradient-descent",
+            "content": "Учебный материал находится в разработке.",
+            "order": 1,
+            "is_published": true
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 3,
+        "fields": {
+            "module": 3,
+            "title": "Основы классификации",
+            "slug": "classification-basics",
+            "content": "Учебный материал находится в разработке.",
+            "order": 1,
+            "is_published": true
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 4,
+        "fields": {
+            "module": 4,
+            "title": "Алгоритм kNN",
+            "slug": "knn-algorithm",
+            "content": "Учебный материал находится в разработке.",
+            "order": 1,
+            "is_published": true
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 5,
+        "fields": {
+            "module": 5,
+            "title": "Основы деревьев решений",
+            "slug": "decision-trees",
+            "content": "Учебный материал запланирован на весенний семестр.",
+            "order": 1,
+            "is_published": false
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 6,
+        "fields": {
+            "module": 6,
+            "title": "Алгоритм k-means",
+            "slug": "kmeans-algorithm",
+            "content": "Учебный материал запланирован на весенний семестр.",
+            "order": 1,
+            "is_published": false
+        }
+    },
+    {
+        "model": "courses.lesson",
+        "pk": 7,
+        "fields": {
+            "module": 7,
+            "title": "Оценка обобщающей способности моделей",
+            "slug": "model-validation",
+            "content": "Учебный материал запланирован на весенний семестр.",
+            "order": 1,
+            "is_published": false
+        }
+    }
+]
