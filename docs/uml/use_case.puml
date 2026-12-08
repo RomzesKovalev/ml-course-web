@@ -1,1 +1,74 @@
+@startuml
+left to right direction
 
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+actor "Гость" as Guest
+actor "Студент" as Student
+actor "Преподаватель" as Teacher
+actor "Администратор" as Admin
+
+rectangle "Веб-проект «Машинное обучение»" {
+
+    usecase "Регистрация" as UC1
+    usecase "Вход в аккаунт" as UC2
+    usecase "Просмотр каталога модулей" as UC3
+    usecase "Изучение теории" as UC4
+
+    usecase "Запуск демонстрации" as UC5
+    usecase "Изменение параметров" as UC6
+    usecase "Просмотр графиков" as UC7
+
+    usecase "Загрузка CSV-файла" as UC8
+    usecase "Проверка файла" as UC9
+    usecase "Разведочный анализ данных" as UC10
+    usecase "Обучение модели" as UC11
+    usecase "Просмотр метрик качества" as UC12
+
+    usecase "Выполнение практических заданий" as UC13
+    usecase "Автоматическая проверка" as UC14
+
+    usecase "Редактирование учебных материалов" as UC15
+    usecase "Управление заданиями" as UC16
+    usecase "Просмотр результатов студентов" as UC17
+
+    usecase "Управление пользователями" as UC18
+    usecase "Назначение ролей" as UC19
+    usecase "Управление настройками сайта" as UC20
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+
+Student --> UC2
+Student --> UC3
+Student --> UC4
+Student --> UC5
+Student --> UC8
+Student --> UC10
+Student --> UC11
+Student --> UC13
+
+Teacher --> UC2
+Teacher --> UC15
+Teacher --> UC16
+Teacher --> UC17
+
+Admin --> UC2
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+
+UC6 ..> UC5 : <<extend>>
+UC5 ..> UC7 : <<include>>
+UC8 ..> UC9 : <<include>>
+UC10 ..> UC8 : <<include>>
+UC11 ..> UC8 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+
+@enduml
