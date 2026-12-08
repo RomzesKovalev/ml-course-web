@@ -1,1 +1,75 @@
 
+@startuml
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign center
+skinparam BoxPadding 10
+
+skinparam sequence {
+    ArrowColor #34495E
+    LifeLineBorderColor #95A5A6
+    ParticipantBorderColor #34495E
+    ParticipantBackgroundColor #EAF2F8
+    ActorBorderColor #34495E
+    GroupBorderColor #95A5A6
+    GroupHeaderFontColor #34495E
+}
+
+hide footbox
+autonumber
+
+title Диаграмма последовательности\n«Изменение скорости обучения»
+
+actor "Студент" as Student
+participant "Браузер\nHTMX" as Browser
+participant "Django\nView" as View
+participant "Django\nForm" as Form
+database "Кеш" as Cache
+participant "ml_core" as ML
+participant "Plotly.py" as Plotly
+participant "Шаблон\nDjango" as Template
+
+== Получение запроса ==
+
+Student -> Browser : Двигает ползунок
+Browser -> View : HTMX-запрос
+View -> Form : Проверить параметры
+Form --> View : Результат проверки
+
+break Некорректные параметры
+    View --> Browser : HTML с ошибками
+    Browser --> Student : Сообщение об ошибке
+end
+
+== Получение результата ==
+
+View -> Cache : Проверить кеш
+Cache --> View : Результат поиска
+
+opt Результат отсутствует в кеше
+
+    View -> ML : Градиентный спуск
+    ML --> View : Коэффициенты и MSE
+
+    View -> Plotly : Построить график
+    Plotly --> View : Фигура JSON
+
+    View -> Cache : Сохранить результат
+
+end
+
+== Обновление страницы ==
+
+View -> Template : График и метрики
+Template --> View : HTML-фрагмент
+View --> Browser : HTTP 200 + HTML
+
+Browser -> Browser : Замена HTML через HTMX
+Browser -> Browser : Отрисовка через plotly.js
+
+Browser --> Student : Обновлённый график
+
+@enduml
+
