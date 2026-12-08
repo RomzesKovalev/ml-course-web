@@ -1,0 +1,57 @@
+@startuml
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam nodesep 30
+skinparam ranksep 40
+
+title Диаграмма развёртывания веб-проекта\n«Машинное обучение»
+
+node "Устройство пользователя" {
+    artifact "Веб-браузер" as Browser
+}
+
+node "Сервер" {
+
+    node "Docker Engine / Docker Compose" {
+
+        frame "Внутренняя сеть Docker" {
+
+            node "Контейнер nginx" as Nginx {
+                artifact "Nginx\nОбратный прокси-сервер"
+            }
+
+            node "Контейнер web" as Web {
+                artifact "Gunicorn"
+                artifact "Django 5.2"
+                artifact "Python 3.12"
+                artifact "ml_core"
+            }
+
+            node "Контейнер db" as DB {
+                database "PostgreSQL 16"
+            }
+
+            Nginx -down-> Web : HTTP :8000
+            Web -down-> DB : TCP :5432
+        }
+
+        storage "Docker volumes" {
+            folder "static_data\nСтатические файлы" as Static
+            folder "media_data\nЗагруженные CSV" as Media
+            folder "postgres_data\nДанные PostgreSQL" as PgData
+        }
+
+        Web --> Static : Запись
+        Nginx --> Static : Чтение
+        Web --> Media : Чтение / запись
+        DB --> PgData : Чтение / запись
+    }
+}
+
+Browser -down-> Nginx : HTTP :80 / HTTPS :443
+
+@enduml
+

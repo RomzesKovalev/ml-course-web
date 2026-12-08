@@ -1,0 +1,124 @@
+
+@startuml
+top to bottom direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 45
+
+title Диаграмма классов веб-проекта\n«Машинное обучение»
+
+package "accounts" {
+
+    class User {
+        - id: int
+        - username: str
+        - email: str
+        - password: str
+        - role: str
+        - date_joined: datetime
+        + has_permission(): bool
+    }
+}
+
+package "courses" {
+
+    class Course {
+        - id: int
+        - title: str
+        - description: text
+        - slug: str
+        - is_published: bool
+    }
+
+    class Module {
+        - id: int
+        - title: str
+        - description: text
+        - order: int
+    }
+
+    class Lesson {
+        - id: int
+        - title: str
+        - content: text
+        - order: int
+        - is_published: bool
+    }
+
+    Course "1" *-- "0..*" Module
+    Module "1" *-- "0..*" Lesson
+}
+
+package "demos" {
+
+    class Demo {
+        - id: int
+        - title: str
+        - demo_type: str
+        - parameters: JSON
+        + calculate()
+        + build_figure()
+    }
+}
+
+package "sandbox" {
+
+    class SandboxDataset {
+        - id: int
+        - file: File
+        - owner: User
+        - rows_count: int
+        - columns_count: int
+        - uploaded_at: datetime
+        + validate_file(): bool
+        + get_statistics()
+    }
+
+    class SandboxRun {
+        - id: int
+        - target_variable: str
+        - model_type: str
+        - parameters: JSON
+        - metrics: JSON
+        - created_at: datetime
+        + train_model()
+        + calculate_metrics()
+    }
+
+    SandboxDataset "1" *-- "0..*" SandboxRun
+}
+
+package "Весна" {
+
+    class Task {
+        - id: int
+        - title: str
+        - description: text
+        - correct_answer: text
+        - max_score: int
+        + check_answer(): bool
+    }
+
+    class Submission {
+        - id: int
+        - answer: text
+        - score: int
+        - is_correct: bool
+        - submitted_at: datetime
+    }
+
+    Task "1" -- "0..*" Submission
+}
+
+Lesson "1" -- "0..*" Demo
+Lesson "1" -- "0..*" Task
+
+User "1" -- "0..*" SandboxDataset : владелец
+User "1" -- "0..*" Submission : автор
+
+@enduml
+
