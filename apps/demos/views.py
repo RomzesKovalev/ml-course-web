@@ -1,9 +1,11 @@
-import math
 from django.core.cache import cache
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-from django.http import JsonResponse
 from django.views.decorators.http import require_GET
+
+from .forms import GradientDescentForm
+from .figures import build_gradient_descent_figures
+
 from ml_core.regression import (
     gradient_descent,
     calculate_loss_surface,
@@ -22,8 +24,11 @@ def gradient_descent_demo(request):
         request,
         "demos/gradient_descent.html",
         {
+            "form": GradientDescentForm(),
             "learning_rate": 0.03,
             "iterations": 100,
+            "initial_w": 0.0,
+            "initial_b": 0.0,
         },
     )
 
@@ -31,44 +36,72 @@ def gradient_descent_demo(request):
 @login_required
 @require_GET
 def gradient_descent_calculate(request):
-    try:
-        learning_rate = float(
-            request.GET.get("learning_rate", "0.03")
-        )
-        iterations = int(
-            request.GET.get("iterations", "100")
-        )
+    form = GradientDescentForm(request.GET)
 
-        if not math.isfinite(learning_rate):
-            raise ValueError
-
-        if not 0.001 <= learning_rate <= 1.0:
-            raise ValueError
-
-        if not 1 <= iterations <= 1000:
-            raise ValueError
-
-        result = gradient_descent(
-            learning_rate=learning_rate,
-            iterations=iterations,
-        )
-
-    except (ValueError, TypeError, OverflowError):
-        return JsonResponse(
+    if not form.is_valid():
+        return render(
+            request,
+            "demos/partials/gradient_descent_result.html",
             {
-                "error": (
-                    "Скорость обучения должна быть "
-                    "от 0.001 до 1, а количество "
-                    "итераций — от 1 до 1000."
-                )
+                "error": "Некорректные параметры обучения.",
+                "form": form,
             },
             status=400,
         )
 
-    result["loss_surface"] = cache.get_or_set(
-        "gradient_descent_loss_surface_v1",
-        calculate_loss_surface,
+    learning_rate = round(
+        form.cleaned_data["learning_rate"], 8
+    )
+    iterations = form.cleaned_data["iterations"]
+
+    initial_w = round(
+        form.cleaned_data["initial_w"], 4
+    )
+    initial_b = round(
+        form.cleaned_data["initial_b"], 4
+    )
+
+    cache_key = (
+        f"gradient_descent_render_v3:"
+        f"{learning_rate:.8f}:"
+        f"{iterations}:"
+        f"{initial_w:.4f}:"
+        f"{initial_b:.4f}"
+    )
+
+    def calculate():
+        result = gradient_descent(
+            learning_rate=learning_rate,
+            iterations=iterations,
+            initial_w=initial_w,
+            initial_b=initial_b,
+        )
+
+        surface = cache.get_or_set(
+            "gradient_descent_loss_surface_v2",
+            calculate_loss_surface,
+            timeout=3600,
+        )
+
+        figures = build_gradient_descent_figures(
+            result,
+            surface,
+        )
+
+        return {
+            "result": result,
+            "surface": surface,
+            "figures": figures,
+        }
+
+    context = cache.get_or_set(
+        cache_key,
+        calculate,
         timeout=3600,
     )
 
-    return JsonResponse(result)
+    return render(
+        request,
+        "demos/partials/gradient_descent_result.html",
+        context,
+    )

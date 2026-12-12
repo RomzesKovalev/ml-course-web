@@ -1,219 +1,245 @@
 {% extends "base.html" %}
-
-{% block title %}Градиентный спуск{% endblock %}
+{% load static %}
 
 {% block content %}
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-            <a href="{% url 'home' %}">Главная</a>
-        </li>
-        <li class="breadcrumb-item">
-            <a href="{% url 'demos' %}">Демонстрации</a>
-        </li>
-        <li class="breadcrumb-item active">
-            Градиентный спуск
-        </li>
-    </ol>
-</nav>
+<div class="container py-4">
 
-<h1 class="mb-3">Градиентный спуск</h1>
+    <h1 class="mb-3">
+        Градиентный спуск для линейной регрессии
+    </h1>
 
-<p class="text-muted">
-    Изменяйте параметры обучения и наблюдайте,
-    как алгоритм подбирает коэффициенты линейной регрессии
-    и минимизирует функцию потерь.
-</p>
+    <p class="text-muted mb-4">
+        Изменяйте параметры обучения и наблюдайте,
+        как меняется модель линейной регрессии,
+        функция потерь и траектория градиентного спуска.
+    </p>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
 
-        <h4 class="mb-4">Параметры обучения</h4>
+            <h4 class="mb-4">Параметры обучения</h4>
 
-        <form id="gradient-form"
-              hx-get="{% url 'demos:gradient_descent_calculate' %}"
-              hx-trigger="input changed delay:300ms, submit"
-              hx-swap="none"
-              hx-sync="this:replace">
+            <form id="gradient-form"
+                  hx-get="{% url 'demos:gradient_descent_calculate' %}"
+                  hx-trigger="load, input delay:300ms, submit"
+                  hx-target="#gradient-result"
+                  hx-swap="innerHTML"
+                  hx-indicator="#gradient-loading">
 
-            <div class="mb-4">
-                <label for="learning-rate" class="form-label">
-                    Скорость обучения:
-                    <strong id="learning-rate-value">0.030</strong>
-                </label>
+                <div class="mb-4">
 
-                <input type="range"
-                       class="form-range"
-                       id="learning-rate"
-                       name="learning_rate"
-                       min="0.001"
-                       max="1"
-                       step="0.001"
-                       value="0.03">
+                    <label class="form-label">
+                        Скорость обучения:
+                        <strong id="learning-rate-value">
+                            0.03
+                        </strong>
+                    </label>
 
-                <div class="d-flex justify-content-between text-muted">
-                    <small>0.001</small>
-                    <small>1.0</small>
+                    <input type="range"
+                           class="form-range"
+                           id="learning-rate-slider"
+                           min="-4"
+                           max="0"
+                           step="0.01"
+                           value="-1.522878745">
+
+                    <input type="hidden"
+                           name="learning_rate"
+                           id="learning-rate-input"
+                           value="0.03">
+
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>0.0001</span>
+                        <span>0.001</span>
+                        <span>0.01</span>
+                        <span>0.1</span>
+                        <span>1</span>
+                    </div>
+
+                    <small class="text-muted">
+                        Используется логарифмическая шкала.
+                    </small>
+
                 </div>
-            </div>
 
-            <div class="mb-4">
-                <label for="iterations" class="form-label">
-                    Количество итераций:
-                    <strong id="iterations-value">100</strong>
-                </label>
+                <div class="mb-4">
 
-                <input type="range"
-                       class="form-range"
-                       id="iterations"
-                       name="iterations"
-                       min="1"
-                       max="1000"
-                       step="1"
-                       value="100">
+                    <label class="form-label">
+                        Количество итераций:
+                        <strong id="iterations-value">
+                            100
+                        </strong>
+                    </label>
 
-                <div class="d-flex justify-content-between text-muted">
-                    <small>1</small>
-                    <small>1000</small>
+                    <input type="range"
+                           class="form-range"
+                           name="iterations"
+                           id="iterations-slider"
+                           min="10"
+                           max="500"
+                           step="10"
+                           value="100">
+
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>10</span>
+                        <span>500</span>
+                    </div>
+
                 </div>
-            </div>
 
-            <button type="submit" class="btn btn-primary">
-                Выполнить расчёт
-            </button>
+                <div class="row">
 
-            <button type="button"
-                    id="reset-button"
-                    class="btn btn-outline-secondary">
-                Сбросить параметры
-            </button>
+                    <div class="col-md-6 mb-4">
 
-        </form>
+                        <label class="form-label">
+                            Начальный вес w:
+                            <strong id="initial-w-value">
+                                0.0
+                            </strong>
+                        </label>
 
-    </div>
-</div>
+                        <input type="range"
+                               class="form-range"
+                               name="initial_w"
+                               id="initial-w-slider"
+                               min="-1"
+                               max="4"
+                               step="0.1"
+                               value="0">
 
-<div id="divergence-warning"
-     class="alert alert-warning d-none">
-    Обнаружена расходимость алгоритма.
-    Уменьшите скорость обучения.
-</div>
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>-1</span>
+                            <span>4</span>
+                        </div>
 
-<div id="calculation-error"
-     class="alert alert-danger d-none">
-    Не удалось выполнить расчёт.
-</div>
+                    </div>
 
-<div class="row g-3 mb-4">
+                    <div class="col-md-6 mb-4">
 
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Ошибка MSE</small>
-                <h3 id="mse-value">0</h3>
-            </div>
+                        <label class="form-label">
+                            Начальное смещение b:
+                            <strong id="initial-b-value">
+                                0.0
+                            </strong>
+                        </label>
+
+                        <input type="range"
+                               class="form-range"
+                               name="initial_b"
+                               id="initial-b-slider"
+                               min="-2"
+                               max="4"
+                               step="0.1"
+                               value="0">
+
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>-2</span>
+                            <span>4</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        id="reset-gradient"
+                        class="btn btn-outline-secondary">
+
+                    Сбросить параметры
+
+                </button>
+
+                <span id="gradient-loading"
+                      class="htmx-indicator ms-3">
+
+                    Выполняется расчёт...
+
+                </span>
+
+            </form>
+
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Вес w</small>
-                <h3 id="weight-value">0</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Смещение b</small>
-                <h3 id="bias-value">0</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Выполнено итераций</small>
-                <h3 id="completed-value">0</h3>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <h4>Линейная регрессия</h4>
-        <div id="regression-chart" style="height: 420px;"></div>
-    </div>
-</div>
-
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <h4>Изменение функции потерь</h4>
-        <div id="loss-chart" style="height: 380px;"></div>
-    </div>
-</div>
-
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-
-        <h4>Траектория градиентного спуска</h4>
-
+    <div id="gradient-result">
         <p class="text-muted">
-            Контурная карта показывает зависимость
-            функции потерь от веса и смещения модели.
-            Линия отображает движение параметров
-            в процессе обучения.
+            Загрузка результатов...
         </p>
-
-        <div id="trajectory-chart"
-             style="height: 500px;"></div>
-
-        <small class="text-muted">
-            При расходимости параметры могут выходить
-            за пределы отображаемой области.
-        </small>
-
     </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Как работает градиентный спуск</h4>
+
+            <p>Модель линейной регрессии:</p>
+
+            $$\hat{y}=wx+b$$
+
+            <p>Среднеквадратичная ошибка:</p>
+
+            $$MSE=\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i-y_i)^2$$
+
+            <p>Обновление веса:</p>
+
+            $$w_{t+1}=w_t-\eta\frac{\partial MSE}{\partial w}$$
+
+            <p>Обновление смещения:</p>
+
+            $$b_{t+1}=b_t-\eta\frac{\partial MSE}{\partial b}$$
+
+            <p>
+                Параметр eta определяет скорость обучения.
+                При слишком маленьком значении алгоритм
+                сходится медленно, а при слишком большом
+                может расходиться.
+            </p>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Попробуйте самостоятельно</h4>
+
+            <ol class="mb-0">
+
+                <li class="mb-2">
+                    Установите скорость обучения 0.0001
+                    и 500 итераций. Объясните, почему
+                    алгоритм сходится медленно.
+                </li>
+
+                <li class="mb-2">
+                    Установите скорость обучения 1.
+                    Объясните причину расходимости.
+                </li>
+
+                <li class="mb-2">
+                    Установите скорость обучения около
+                    0.03 и 500 итераций. Сравните результат
+                    с решением LinearRegression.
+                </li>
+
+                <li class="mb-2">
+                    Измените начальный вес и смещение.
+                    Сравните траектории градиентного спуска.
+                </li>
+
+                <li>
+                    Подберите параметры, при которых
+                    достигается минимальная ошибка MSE.
+                </li>
+
+            </ol>
+
+        </div>
+    </div>
+
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
+<script src="{% static 'js/gradient_descent.js' %}" defer></script>
 
-        <h4>Как работает градиентный спуск</h4>
-
-        <p>Модель линейной регрессии:</p>
-
-        $$\hat{y}=wx+b$$
-
-        <p>Среднеквадратичная ошибка:</p>
-
-        $$MSE=\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i-y_i)^2$$
-
-        <p>Обновление параметров модели:</p>
-
-        $$w_{t+1}=w_t-\eta\frac{\partial MSE}{\partial w}$$
-
-        $$b_{t+1}=b_t-\eta\frac{\partial MSE}{\partial b}$$
-
-        <p>
-            При слишком маленькой скорости обучения
-            алгоритм медленно приближается к минимуму.
-            При слишком большой скорости обучения
-            алгоритм может расходиться.
-        </p>
-
-    </div>
-</div>
-
-{% endblock %}
-
-{% block extra_js %}
-{% load static %}
-<script src="{% static 'js/gradient_descent.js' %}"></script>
 {% endblock %}

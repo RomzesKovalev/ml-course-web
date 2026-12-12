@@ -1,240 +1,162 @@
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("gradient-form");
-    const learningRate = document.getElementById("learning-rate");
-    const iterations = document.getElementById("iterations");
-    const resetButton = document.getElementById("reset-button");
-    const errorBox = document.getElementById("calculation-error");
 
-    const chartConfig = {
-        responsive: true,
-        displaylogo: false
-    };
+    const learningRateSlider = document.getElementById(
+        "learning-rate-slider"
+    );
+
+    const learningRateInput = document.getElementById(
+        "learning-rate-input"
+    );
+
+    const iterationsSlider = document.getElementById(
+        "iterations-slider"
+    );
+
+    const initialWSlider = document.getElementById(
+        "initial-w-slider"
+    );
+
+    const initialBSlider = document.getElementById(
+        "initial-b-slider"
+    );
+
+    const resetButton = document.getElementById(
+        "reset-gradient"
+    );
 
     function updateLabels() {
-        document.getElementById("learning-rate-value").textContent =
-            Number(learningRate.value).toFixed(3);
-
-        document.getElementById("iterations-value").textContent =
-            iterations.value;
-    }
-
-    function updateTrajectory(data) {
-        const surface = data.loss_surface;
-
-        const contours = {
-            x: surface.w_values,
-            y: surface.b_values,
-            z: surface.losses,
-            type: "contour",
-            colorscale: "Viridis",
-            reversescale: true,
-            colorbar: {
-                title: {text: "MSE"}
-            },
-            contours: {
-                coloring: "heatmap",
-                showlines: true
-            },
-            name: "Функция потерь"
-        };
-
-        const trajectory = {
-            x: data.weight_history,
-            y: data.bias_history,
-            mode: "lines+markers",
-            type: "scatter",
-            name: "Траектория",
-            line: {
-                color: "#dc3545",
-                width: 3
-            },
-            marker: {
-                size: 5,
-                color: "#dc3545"
-            }
-        };
-
-        const start = {
-            x: [data.weight_history[0]],
-            y: [data.bias_history[0]],
-            mode: "markers",
-            type: "scatter",
-            name: "Начальная точка",
-            marker: {
-                color: "#198754",
-                size: 12
-            }
-        };
-
-        const finish = {
-            x: [data.w],
-            y: [data.b],
-            mode: "markers",
-            type: "scatter",
-            name: "Конечная точка",
-            marker: {
-                color: "#dc3545",
-                size: 12
-            }
-        };
-
-        const optimum = {
-            x: [surface.optimal_w],
-            y: [surface.optimal_b],
-            mode: "markers",
-            type: "scatter",
-            name: "Оптимальные параметры",
-            marker: {
-                color: "#ffc107",
-                size: 16,
-                symbol: "star"
-            }
-        };
-
-        Plotly.react(
-            "trajectory-chart",
-            [
-                contours,
-                trajectory,
-                start,
-                finish,
-                optimum
-            ],
-            {
-                xaxis: {
-                    title: {text: "Вес w"},
-                    range: [-1, 4]
-                },
-                yaxis: {
-                    title: {text: "Смещение b"},
-                    range: [-2, 4]
-                },
-                margin: {
-                    t: 20,
-                    r: 30,
-                    b: 80,
-                    l: 70
-                },
-                legend: {
-                    orientation: "h",
-                    y: -0.2
-                },
-                autosize: true
-            },
-            chartConfig
-        );
-    }
-
-    function updateResults(data) {
-        updateTrajectory(data);
-
-        document.getElementById("mse-value").textContent =
-            data.mse.toFixed(4);
-
-        document.getElementById("weight-value").textContent =
-            data.w.toFixed(4);
-
-        document.getElementById("bias-value").textContent =
-            data.b.toFixed(4);
-
-        document.getElementById("completed-value").textContent =
-            data.completed_iterations;
-
-        document.getElementById("divergence-warning")
-            .classList.toggle("d-none", !data.diverged);
-
-        errorBox.classList.add("d-none");
-
-        const observations = {
-            x: data.x,
-            y: data.y,
-            mode: "markers",
-            type: "scatter",
-            name: "Исходные данные",
-            marker: {
-                color: "#0d6efd",
-                size: 8
-            }
-        };
-
-        const prediction = {
-            x: data.x,
-            y: data.predictions,
-            mode: "lines",
-            type: "scatter",
-            name: "Линия регрессии",
-            line: {
-                color: "#dc3545",
-                width: 3
-            }
-        };
-
-        Plotly.react(
-            "regression-chart",
-            [observations, prediction],
-            {
-                xaxis: {title: {text: "Признак X"}},
-                yaxis: {title: {text: "Значение Y"}},
-                margin: {t: 20, r: 20, b: 60, l: 70},
-                legend: {orientation: "h"},
-                autosize: true
-            },
-            chartConfig
+        const learningRate = Math.pow(
+            10,
+            Number(learningRateSlider.value)
         );
 
-        const loss = {
-            x: data.loss_history.map((_, index) => index),
-            y: data.loss_history,
-            mode: "lines",
-            type: "scatter",
-            name: "MSE",
-            line: {
-                color: "#198754",
-                width: 3
-            }
-        };
+        learningRateInput.value = learningRate.toFixed(8);
 
-        Plotly.react(
-            "loss-chart",
-            [loss],
-            {
-                xaxis: {title: {text: "Итерация"}},
-                yaxis: {
-                    title: {text: "Ошибка MSE"},
-                    type: "log"
-                },
-                margin: {t: 20, r: 20, b: 60, l: 70},
-                autosize: true
-            },
-            chartConfig
-        );
+        document.getElementById(
+            "learning-rate-value"
+        ).textContent = Number(
+            learningRate.toFixed(6)
+        ).toString();
+
+        document.getElementById(
+            "iterations-value"
+        ).textContent = iterationsSlider.value;
+
+        document.getElementById(
+            "initial-w-value"
+        ).textContent = Number(
+            initialWSlider.value
+        ).toFixed(1);
+
+        document.getElementById(
+            "initial-b-value"
+        ).textContent = Number(
+            initialBSlider.value
+        ).toFixed(1);
     }
 
-    learningRate.addEventListener("input", updateLabels);
-    iterations.addEventListener("input", updateLabels);
-
-    form.addEventListener("htmx:afterRequest", function (event) {
-        if (event.detail.successful) {
-            try {
-                const data = JSON.parse(event.detail.xhr.responseText);
-                updateResults(data);
-            } catch (error) {
-                errorBox.classList.remove("d-none");
-                console.error(error);
-            }
-        } else if (event.detail.xhr.status !== 0) {
-            errorBox.classList.remove("d-none");
-        }
-    });
+    form.addEventListener("input", updateLabels, true);
 
     resetButton.addEventListener("click", function () {
-        learningRate.value = "0.03";
-        iterations.value = "100";
+        learningRateSlider.value = Math.log10(0.03);
+        iterationsSlider.value = 100;
+        initialWSlider.value = 0;
+        initialBSlider.value = 0;
 
         updateLabels();
-        form.requestSubmit();
+
+        htmx.trigger(form, "submit");
     });
 
+    document.body.addEventListener(
+        "htmx:beforeSwap",
+        function (event) {
+            if (
+                event.detail.target.id === "gradient-result"
+                && event.detail.xhr.status === 400
+            ) {
+                event.detail.shouldSwap = true;
+                event.detail.isError = false;
+            }
+        }
+    );
+
+    document.body.addEventListener(
+        "htmx:beforeSwap",
+        function (event) {
+            if (event.detail.target.id !== "gradient-result") {
+                return;
+            }
+
+            if (!event.detail.shouldSwap) {
+                return;
+            }
+
+            [
+                "regression-chart",
+                "loss-chart",
+                "trajectory-chart"
+            ].forEach(function (id) {
+                const chart = document.getElementById(id);
+
+                if (chart && chart.data) {
+                    Plotly.purge(chart);
+                }
+            });
+        }
+    );
+
+    function renderFigures() {
+        const dataElement = document.getElementById(
+            "gradient-figures-data"
+        );
+
+        if (!dataElement) {
+            return;
+        }
+
+        const figures = JSON.parse(
+            dataElement.textContent
+        );
+
+        const chartIds = {
+            regression: "regression-chart",
+            loss: "loss-chart",
+            trajectory: "trajectory-chart"
+        };
+
+        Object.entries(chartIds).forEach(
+            function ([name, id]) {
+                const figure = figures[name];
+                const chart = document.getElementById(id);
+
+                if (!figure || !chart) {
+                    return;
+                }
+
+                Plotly.newPlot(
+                    chart,
+                    figure.data,
+                    figure.layout,
+                    {
+                        responsive: true,
+                        displaylogo: false
+                    }
+                );
+            }
+        );
+    }
+
+    document.body.addEventListener(
+        "htmx:afterSwap",
+        function (event) {
+            if (event.detail.target.id === "gradient-result") {
+                renderFigures();
+            }
+        }
+    );
+
     updateLabels();
-    form.requestSubmit();
+    renderFigures();
 });

@@ -1,0 +1,141 @@
+{% if error %}
+
+<div class="alert alert-danger">
+    <strong>{{ error }}</strong>
+
+    {% for field, errors in form.errors.items %}
+        {% for message in errors %}
+            <div>{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+{% else %}
+
+{% if result.diverged %}
+<div class="alert alert-warning">
+    Обнаружена расходимость алгоритма.
+    Уменьшите скорость обучения.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Ошибка MSE</small>
+                <h3>{{ result.mse|floatformat:4 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Вес w</small>
+                <h3>{{ result.w|floatformat:4 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Смещение b</small>
+                <h3>{{ result.b|floatformat:4 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">
+                    Выполнено итераций
+                </small>
+                <h3>{{ result.completed_iterations }}</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h4>Сравнение с LinearRegression</h4>
+
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Градиентный спуск</th>
+                        <th>LinearRegression</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Вес w</td>
+                        <td>{{ result.w|floatformat:4 }}</td>
+                        <td>{{ surface.optimal_w|floatformat:4 }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Смещение b</td>
+                        <td>{{ result.b|floatformat:4 }}</td>
+                        <td>{{ surface.optimal_b|floatformat:4 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4>Линейная регрессия</h4>
+
+        <div id="regression-chart"
+             style="height: 420px;"></div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4>Изменение функции потерь</h4>
+
+        <div id="loss-chart"
+             style="height: 380px;"></div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h4>Траектория градиентного спуска</h4>
+
+        <p class="text-muted">
+            Контурная карта показывает зависимость
+            функции потерь от веса и смещения модели.
+            Линия отображает движение параметров
+            в процессе обучения.
+        </p>
+
+        <div id="trajectory-chart"
+             style="height: 500px;"></div>
+
+        <small class="text-muted">
+            При расходимости параметры могут выходить
+            за пределы отображаемой области.
+        </small>
+
+    </div>
+</div>
+
+{{ figures|json_script:"gradient-figures-data" }}
+
+{% endif %}
