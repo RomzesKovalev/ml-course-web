@@ -1,16 +1,82 @@
-
 {% extends "base.html" %}
 
-{% block title %}Демонстрации{% endblock %}
+{% block title %}Интерактивные демонстрации{% endblock %}
 
 {% block content %}
 
-<h1 class="mb-4">Интерактивные демонстрации</h1>
+<h1 class="mb-3">Интерактивные демонстрации</h1>
 
-<div class="alert alert-info">
-    Раздел находится в разработке.
-    Интерактивные алгоритмы будут добавлены
-    в следующих спринтах.
+<p class="text-muted mb-4">
+    Изучайте алгоритмы машинного обучения,
+    изменяйте параметры и наблюдайте за результатами.
+</p>
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h4>Градиентный спуск</h4>
+
+                <p>
+                    Исследование процесса обучения линейной
+                    регрессии, изменения функции потерь
+                    и влияния скорости обучения.
+                </p>
+
+                <a href="{% url 'demos:gradient_descent' %}"
+                   class="btn btn-primary">
+                    Открыть демонстрацию
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h4>Порог классификации</h4>
+                <p>
+                    Исследование влияния порога классификации
+                    на метрики качества модели.
+                </p>
+                <button class="btn btn-secondary" disabled>
+                    В разработке
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h4>Метод ближайших соседей</h4>
+                <p>
+                    Исследование влияния количества соседей
+                    на границы принятия решений.
+                </p>
+                <button class="btn btn-secondary" disabled>
+                    В разработке
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h4>Кластеризация k-means</h4>
+                <p>
+                    Исследование процесса формирования
+                    кластеров и расположения центроидов.
+                </p>
+                <button class="btn btn-secondary" disabled>
+                    В разработке
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 {% endblock %}

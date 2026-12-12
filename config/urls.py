@@ -18,5 +18,6 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("courses/", include("apps.courses.urls")),
     path("demos/", demo_list, name="demos"),
+    path("demos/", include("apps.demos.urls")),
     path("sandbox/", sandbox_home, name="sandbox"),
 ]
