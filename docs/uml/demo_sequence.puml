@@ -1,0 +1,114 @@
+@startuml
+
+title Диаграмма последовательности интерактивной демонстрации
+
+autonumber
+
+actor "Студент" as Student
+participant "Браузер\nHTMX" as Browser
+participant "Представление\nDjango" as View
+participant "Django Forms" as Form
+database "LocMemCache" as Cache
+participant "ml_core" as Core
+participant "Plotly Python" as Plotly
+participant "Шаблон Django" as Template
+participant "plotly.js" as JS
+
+Student -> Browser: Изменение параметров демонстрации
+
+Browser -> Browser: Задержка 300 мс
+
+Browser -> View: GET-запрос с параметрами
+
+View -> Form: Проверка типа и диапазона параметров
+
+Form --> View: Результат валидации
+
+alt Некорректные параметры
+
+    View -> Template: Формирование сообщения об ошибке
+    Template --> View: HTML-фрагмент
+    View --> Browser: HTTP 400
+    Browser --> Student: Отображение сообщения об ошибке
+
+else Корректные параметры
+
+    View -> View: Округление параметров\nи формирование ключа кеша
+
+    View -> Cache: Поиск результата
+
+    alt Результат найден в кеше
+
+        Cache --> View: Сохранённые результаты и фигуры
+
+    else Результат отсутствует
+
+        Cache --> View: Cache miss
+
+        alt Градиентный спуск
+
+            View -> Core: Расчёт градиентного спуска
+            Core --> View: Веса, MSE и траектория
+
+            View -> Cache: Получение поверхности потерь
+
+            opt Поверхность отсутствует в кеше
+                View -> Core: Расчёт поверхности потерь
+                Core --> View: Поверхность потерь
+                View -> Cache: Сохранение поверхности
+            end
+
+        else Порог классификации
+
+            View -> Cache: Получение обученной модели
+
+            alt Модель отсутствует в кеше
+
+                View -> Core: Обучение логистической регрессии
+                Core --> View: Модель и вероятности
+                View -> Cache: Сохранение модели
+
+            else Модель найдена
+
+                Cache --> View: Модель и вероятности
+
+            end
+
+            View -> Core: Расчёт метрик при заданном пороге
+            Core --> View: Метрики и матрица ошибок
+
+        end
+
+        View -> Plotly: Построение фигур
+        Plotly --> View: Фигуры в формате JSON
+
+        View -> Cache: Сохранение результатов и фигур
+
+    end
+
+    View -> Template: Передача результатов и фигур
+    Template --> View: HTML-фрагмент с JSON
+
+    View --> Browser: HTTP 200
+
+    Browser -> Browser: Обновление HTML-фрагмента
+
+    Browser -> JS: Передача JSON фигур
+
+    alt Градиентный спуск
+
+        JS -> JS: Построение графиков через newPlot
+
+    else Порог классификации
+
+        JS -> JS: Построение или обновление\nграфиков через newPlot / react
+
+    end
+
+    JS --> Browser: Обновлённые графики
+
+    Browser --> Student: Отображение результатов
+
+end
+
+@enduml
