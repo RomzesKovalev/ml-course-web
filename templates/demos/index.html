@@ -36,13 +36,16 @@
         <div class="card shadow-sm h-100">
             <div class="card-body">
                 <h4>Порог классификации</h4>
+    
                 <p>
                     Исследование влияния порога классификации
                     на метрики качества модели.
                 </p>
-                <button class="btn btn-secondary" disabled>
-                    В разработке
-                </button>
+
+                <a href="{% url 'demos:classification' %}"
+                   class="btn btn-primary">
+                    Открыть демонстрацию
+                </a>
             </div>
         </div>
     </div>

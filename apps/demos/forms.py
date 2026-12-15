@@ -29,3 +29,11 @@ class GradientDescentForm(forms.Form):
         initial=0.0,
         label="Начальное смещение b",
     )
+
+class ClassificationThresholdForm(forms.Form):
+    threshold = forms.FloatField(
+        min_value=0.0,
+        max_value=1.0,
+        initial=0.5,
+        label="Порог классификации",
+    )

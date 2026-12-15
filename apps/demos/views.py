@@ -3,8 +3,16 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from .forms import GradientDescentForm
 from .figures import build_gradient_descent_figures
+from .figures import build_classification_figures
+
+from .forms import GradientDescentForm
+from .forms import ClassificationThresholdForm
+
+from ml_core.classification import (
+    train_classification_model,
+    calculate_classification_metrics,
+)
 
 from ml_core.regression import (
     gradient_descent,
@@ -103,5 +111,97 @@ def gradient_descent_calculate(request):
     return render(
         request,
         "demos/partials/gradient_descent_result.html",
+        context,
+    )
+
+def get_classification_model_data():
+    return cache.get_or_set(
+        "classification_model_v1",
+        train_classification_model,
+        timeout=None,
+    )
+
+
+@login_required
+@require_GET
+def classification_demo(request):
+    return render(
+        request,
+        "demos/classification.html",
+        {
+            "form": ClassificationThresholdForm(),
+            "threshold": 0.5,
+        },
+    )
+
+
+@login_required
+@require_GET
+@login_required
+@require_GET
+def classification_calculate(request):
+    form = ClassificationThresholdForm(request.GET)
+
+    if not form.is_valid():
+        return render(
+            request,
+            "demos/partials/classification_result.html",
+            {
+                "error": "Некорректный порог классификации.",
+                "form": form,
+            },
+            status=400,
+        )
+
+    threshold = round(
+        form.cleaned_data["threshold"],
+        2,
+    )
+
+    cache_key = (
+        f"classification_render_v2:"
+        f"{threshold:.2f}"
+    )
+
+    def calculate():
+        model_data = get_classification_model_data()
+
+        result = calculate_classification_metrics(
+            model_data,
+            threshold,
+        )
+
+        roc = {
+            "fpr": model_data["fpr"],
+            "tpr": model_data["tpr"],
+            "auc": model_data["auc"],
+        }
+
+        threshold_curve = {
+            "thresholds": model_data["thresholds"],
+            "precision": model_data["precision_values"],
+            "recall": model_data["recall_values"],
+        }
+
+        figures = build_classification_figures(
+            result,
+            roc,
+            threshold_curve,
+        )
+
+        return {
+            "result": result,
+            "figures": figures,
+        }
+
+    context = cache.get_or_set(
+        cache_key,
+        calculate,
+        timeout=3600,
+    )
+
+    return render(
+        request,
+        "demos/partials/classification_result.html",
         context,
     )

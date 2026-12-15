@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h1 class="mb-3">
+        Классификация и порог принятия решения
+    </h1>
+
+    <p class="text-muted mb-4">
+        Изучите влияние порога классификации
+        на качество модели логистической регрессии.
+    </p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Описание набора данных</h4>
+
+            <p>
+                В демонстрации используется набор данных
+                Breast Cancer Wisconsin из библиотеки
+                scikit-learn.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <tbody>
+                        <tr>
+                            <td>Количество наблюдений</td>
+                            <td>569</td>
+                        </tr>
+
+                        <tr>
+                            <td>Количество признаков</td>
+                            <td>30</td>
+                        </tr>
+
+                        <tr>
+                            <td>Обучающая выборка</td>
+                            <td>455 наблюдений</td>
+                        </tr>
+
+                        <tr>
+                            <td>Тестовая выборка</td>
+                            <td>114 наблюдений</td>
+                        </tr>
+
+                        <tr>
+                            <td>Алгоритм</td>
+                            <td>LogisticRegression</td>
+                        </tr>
+
+                        <tr>
+                            <td>Класс 0</td>
+                            <td>Доброкачественная опухоль</td>
+                        </tr>
+
+                        <tr>
+                            <td>Класс 1</td>
+                            <td>Злокачественная опухоль</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <small class="text-muted">
+                Демонстрация предназначена исключительно
+                для изучения машинного обучения.
+            </small>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4 class="mb-4">
+                Параметры классификации
+            </h4>
+
+            <form id="classification-form"
+                  hx-get="{% url 'demos:classification_calculate' %}"
+                  hx-trigger="load, input delay:300ms, submit"
+                  hx-target="#classification-result"
+                  hx-swap="innerHTML"
+                  hx-sync="this:replace"
+                  hx-indicator="#classification-loading">
+
+                <label for="threshold-slider"
+                       class="form-label">
+
+                    Порог классификации:
+
+                    <strong id="threshold-value">
+                        0.50
+                    </strong>
+
+                </label>
+
+                <input type="range"
+                       class="form-range"
+                       id="threshold-slider"
+                       name="threshold"
+                       min="0"
+                       max="1"
+                       step="0.01"
+                       value="0.5">
+
+                <div class="d-flex justify-content-between
+                            text-muted small mb-4">
+
+                    <span>0</span>
+                    <span>0.25</span>
+                    <span>0.50</span>
+                    <span>0.75</span>
+                    <span>1</span>
+
+                </div>
+
+                <button type="button"
+                        id="reset-classification"
+                        class="btn btn-outline-secondary">
+
+                    Сбросить порог
+
+                </button>
+
+                <span id="classification-loading"
+                      class="htmx-indicator ms-3">
+
+                    Выполняется расчёт...
+
+                </span>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div id="classification-result">
+        <p class="text-muted">
+            Загрузка результатов...
+        </p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Как работает классификация</h4>
+
+            <p>
+                Логистическая регрессия рассчитывает
+                вероятность принадлежности объекта
+                к положительному классу.
+            </p>
+
+            $$p=\frac{1}{1+e^{-z}}$$
+
+            <p>
+                Если вероятность больше или равна
+                выбранному порогу, объект относится
+                к положительному классу.
+            </p>
+
+            <h5>Accuracy</h5>
+
+            $$Accuracy=\frac{TP+TN}{TP+TN+FP+FN}$$
+
+            <h5>Precision</h5>
+
+            $$Precision=\frac{TP}{TP+FP}$$
+
+            <h5>Recall</h5>
+
+            $$Recall=\frac{TP}{TP+FN}$$
+
+            <h5>F1-score</h5>
+
+            $$F1=2\frac{Precision\cdot Recall}{Precision+Recall}$$
+
+            <p>
+                Если знаменатель равен нулю,
+                в демонстрации соответствующая
+                метрика принимается равной нулю.
+            </p>
+
+            <p>
+                При изменении порога модель
+                не обучается повторно.
+                Пересчитываются только предсказанные
+                классы и зависящие от порога метрики.
+            </p>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4>Попробуйте самостоятельно</h4>
+
+            <ol class="mb-0">
+
+                <li class="mb-2">
+                    Установите порог 0.5.
+                    Изучите значения всех метрик
+                    и матрицу ошибок.
+                </li>
+
+                <li class="mb-2">
+                    Уменьшите порог до 0.1.
+                    Объясните изменение Recall
+                    и количества ложных
+                    положительных предсказаний.
+                </li>
+
+                <li class="mb-2">
+                    Увеличьте порог до 0.9.
+                    Объясните изменение количества
+                    ложных отрицательных предсказаний.
+                </li>
+
+                <li class="mb-2">
+                    Установите пороги 0 и 1.
+                    Сравните результаты классификации.
+                </li>
+
+                <li>
+                    Подберите порог с максимальным
+                    значением F1-score.
+                    Объясните, почему ROC-AUC
+                    остаётся неизменным.
+                </li>
+
+            </ol>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'js/classification.js' %}" defer></script>
+
+{% endblock %}

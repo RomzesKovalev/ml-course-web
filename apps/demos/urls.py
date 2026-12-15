@@ -16,4 +16,14 @@ urlpatterns = [
         views.gradient_descent_calculate,
         name="gradient_descent_calculate",
     ),
+    path(
+        "classification/",
+        views.classification_demo,
+        name="classification",
+    ),
+    path(
+        "classification/calculate/",
+        views.classification_calculate,
+        name="classification_calculate",
+    ),
 ]
