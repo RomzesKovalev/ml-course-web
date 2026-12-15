@@ -1,0 +1,166 @@
+{% if error %}
+
+<div class="alert alert-danger">
+    <strong>{{ error }}</strong>
+
+    {% for field, errors in form.errors.items %}
+        {% for message in errors %}
+            <div>{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+{% else %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Accuracy</small>
+                <h3>{{ result.accuracy|floatformat:4 }}</h3>
+                <small>Доля правильных ответов</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Precision</small>
+                <h3>{{ result.precision|floatformat:4 }}</h3>
+                <small>Точность</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Recall</small>
+                <h3>{{ result.recall|floatformat:4 }}</h3>
+                <small>Полнота</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">F1-score</small>
+                <h3>{{ result.f1|floatformat:4 }}</h3>
+                <small>Баланс точности и полноты</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="alert alert-info">
+    <strong>Текущий порог:</strong>
+    {{ result.threshold|floatformat:2 }}
+
+    <br>
+
+    <strong>ROC-AUC:</strong>
+    {{ result.auc|floatformat:4 }}
+
+    <br>
+
+    Значение ROC-AUC не изменяется при изменении порога.
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h4>Матрица ошибок</h4>
+
+        <p class="text-muted">
+            Количество правильных и ошибочных
+            предсказаний модели.
+        </p>
+
+	<div id="confusion-matrix-chart"
+	     hx-preserve
+	     style="height: 450px; width: 100%;"></div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Показатель</th>
+                        <th>Количество</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>TN</td>
+                        <td>{{ result.tn }}</td>
+                        <td>Верные отрицательные предсказания</td>
+                    </tr>
+
+                    <tr>
+                        <td>FP</td>
+                        <td>{{ result.fp }}</td>
+                        <td>Ложные положительные предсказания</td>
+                    </tr>
+
+                    <tr>
+                        <td>FN</td>
+                        <td>{{ result.fn }}</td>
+                        <td>Ложные отрицательные предсказания</td>
+                    </tr>
+
+                    <tr>
+                        <td>TP</td>
+                        <td>{{ result.tp }}</td>
+                        <td>Верные положительные предсказания</td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h4>ROC-кривая</h4>
+
+        <p class="text-muted">
+            Красная точка показывает положение
+            текущего порога классификации.
+        </p>
+
+        <div id="roc-chart"
+     	     hx-preserve
+             style="height: 450px; width: 100%;"></div>
+
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h4>Зависимость Precision и Recall от порога</h4>
+
+        <p class="text-muted">
+            Вертикальная линия показывает
+            выбранный порог классификации.
+        </p>
+
+        <div id="threshold-chart"
+	     hx-preserve
+             style="height: 450px; width: 100%;"></div>
+
+    </div>
+</div>
+
+{{ figures|json_script:"classification-figures-data" }}
+
+{% endif %}
