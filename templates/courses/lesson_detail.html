@@ -1,53 +1,24 @@
-
 {% extends "base.html" %}
-
-{% load course_filters %}
-
+{% load course_filters static %}
 {% block title %}{{ lesson.title }}{% endblock %}
-
 {% block content %}
-
-<nav aria-label="Навигация">
-    <ol class="breadcrumb">
-
-        <li class="breadcrumb-item">
-            <a href="{% url 'home' %}">
-                Учебные модули
-            </a>
-        </li>
-
-        <li class="breadcrumb-item">
-            <a href="{% url 'courses:module_detail' lesson.module.course.slug lesson.module.slug %}">
-                Модуль {{ lesson.module.order }}
-            </a>
-        </li>
-
-        <li class="breadcrumb-item active">
-            Урок {{ lesson.order }}
-        </li>
-
-    </ol>
-</nav>
-
-<article class="bg-white rounded-3 shadow-sm p-4">
-
-    <p class="text-primary">
-        Модуль {{ lesson.module.order }} · Урок {{ lesson.order }}
-    </p>
-
-    <h1 class="mb-4">
-        {{ lesson.title }}
-    </h1>
-
-    <div class="lesson-content">
-        {{ lesson.content|markdown_render }}
+<div class="reader" id="top">
+    <a class="back" href="{% url 'courses:module_detail' lesson.module.course.slug lesson.module.slug %}">← Вернуться к модулю {{ lesson.module.order }}</a>
+    <div class="eyebrow">Модуль {{ lesson.module.order }} · Урок {{ lesson.order }}</div>
+    <h1>{{ lesson.title }}</h1>
+    <div class="reading-grid">
+        <aside id="outline" hidden>
+            <nav aria-label="Содержание урока">
+                <h2>В этом уроке</h2>
+                <div id="sections"></div>
+                <a class="back" href="#top">↑ К началу</a>
+            </nav>
+        </aside>
+        <article class="lesson-content sheet">
+            {{ lesson.content|markdown_render }}
+            <a class="back" href="#top">↑ К началу урока</a>
+        </article>
     </div>
-
-</article>
-
-<a href="{% url 'courses:module_detail' lesson.module.course.slug lesson.module.slug %}"
-   class="btn btn-outline-secondary mt-4">
-    Вернуться к модулю
-</a>
-
+</div>
+<script defer src="{% static 'js/lesson.js' %}"></script>
 {% endblock %}
