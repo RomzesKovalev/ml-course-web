@@ -1,6 +1,7 @@
 from django import forms
 
 from ml_core.csv_loader import MAX_BYTES, CSVValidationError, validate_csv
+from ml_core.training import MODELS
 
 
 class CSVUploadForm(forms.Form):
@@ -21,3 +22,38 @@ class CSVUploadForm(forms.Form):
         finally:
             file.seek(0)
         return file
+
+
+class TrainingForm(forms.Form):
+    target_column = forms.ChoiceField(label="Целевой столбец")
+    task_type = forms.ChoiceField(label="Тип задачи", choices=[
+        ("classification", "Классификация"), ("regression", "Регрессия")
+    ])
+    model_name = forms.ChoiceField(label="Модель")
+    test_size = forms.DecimalField(
+        label="Доля тестовой выборки", min_value=10, max_value=50, decimal_places=0,
+        initial=20, widget=forms.NumberInput(attrs={
+            "type": "range", "min": 10, "max": 50, "step": 1, "class": "form-range"
+        }),
+    )
+
+    def __init__(self, suggestions, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        target = "target" if "target" in suggestions else list(suggestions)[-1]
+        task = suggestions[target]
+        self.initial.update(target_column=target, task_type=task, model_name=next(iter(MODELS[task])))
+        self.fields["target_column"].choices = [(name, name) for name in suggestions]
+        self.fields["model_name"].choices = [(name, name) for group in MODELS.values() for name in group]
+        for key in ("target_column", "task_type", "model_name"):
+            self.fields[key].widget.attrs["class"] = "form-select"
+
+    def clean_test_size(self):
+        return float(self.cleaned_data["test_size"] / 100)
+
+    def clean(self):
+        values = super().clean()
+        task = values.get("task_type")
+        model = values.get("model_name")
+        if task and model and model not in MODELS[task]:
+            self.add_error("model_name", "Модель не подходит к выбранному типу задачи.")
+        return values

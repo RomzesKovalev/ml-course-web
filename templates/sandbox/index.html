@@ -1,16 +1,59 @@
-
 {% extends "base.html" %}
-
-{% block title %}Песочница{% endblock %}
-
+{% block title %}Песочница · Машинное обучение{% endblock %}
 {% block content %}
-
-<h1 class="mb-4">Песочница машинного обучения</h1>
-
-<div class="alert alert-info">
-    Раздел находится в разработке.
-    Здесь будет реализована загрузка CSV-файлов,
-    обучение моделей и оценка результатов.
+<div class="lab" hx-disable>
+    <div class="eyebrow">Практикум</div>
+    <h1>Песочница</h1>
+    <p class="leadtext">Загрузите таблицу, изучите данные и сравните свою модель с базовой.</p>
+    <section class="sheet upload-pane">
+        <div>
+            <h2>Новый набор данных</h2>
+            <p>В первой строке укажите названия столбцов. В каждой следующей строке — одно наблюдение.</p>
+            <dl class="facts">
+                <dt>Формат</dt><dd>CSV до 5 МБ</dd>
+                <dt>Размер</dt><dd>До 50 000 строк и 50 столбцов</dd>
+                <dt>Кодировка</dt><dd>UTF-8 или Windows-1251</dd>
+                <dt>Разделитель</dt><dd>Запятая или точка с запятой</dd>
+            </dl>
+        </div>
+        <form class="uploader" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="id_file">Выберите CSV-файл</label>
+            {{ form.file }}
+            <div role="alert">{{ form.file.errors }}</div>
+            <button type="submit" class="btn btn-primary">Загрузить и изучить →</button>
+            <small>Файл и результаты видны только вам.</small>
+        </form>
+    </section>
+    <section class="sheet">
+        <h2>Мои наборы данных</h2>
+        {% if datasets %}
+        <div class="table-responsive">
+            <table class="grid">
+                <thead><tr><th>Название</th><th>Строки</th><th>Столбцы</th><th>Размер</th><th>Загружен</th></tr></thead>
+                <tbody>{% for dataset in datasets %}
+                <tr><td><a href="{% url 'sandbox_dataset' dataset.pk %}">{{ dataset.original_name }}</a></td>
+                    <td>{{ dataset.row_count }}</td><td>{{ dataset.column_count }}</td>
+                    <td>{{ dataset.file_size|filesizeformat }}</td><td>{{ dataset.created_at|date:"d.m.Y H:i" }}</td></tr>
+                {% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}<p>Здесь появятся загруженные таблицы. Их можно открыть повторно.</p>{% endif %}
+    </section>
+    <section class="sheet" id="history">
+        <h2>История запусков</h2>
+        {% if runs %}
+        <div class="table-responsive">
+            <table class="grid">
+                <thead><tr><th>Модель</th><th>Набор</th><th>Цель</th><th>Задача</th><th>Время</th></tr></thead>
+                <tbody>{% for run in runs %}
+                <tr><td><a href="{% url 'sandbox_run' run.pk %}">{{ run.model_name }}</a></td>
+                    <td>{{ run.dataset.original_name }}</td><td>{{ run.target_column }}</td>
+                    <td>{{ run.get_task_type_display }}</td><td>{{ run.created_at|date:"d.m.Y H:i:s" }}</td></tr>
+                {% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}<p>После первого обучения здесь сохранится ссылка на результат.</p>{% endif %}
+    </section>
 </div>
-
 {% endblock %}
