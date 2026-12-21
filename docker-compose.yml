@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16
-    container_name: ml-course-db
+    container_name: ${DB_CONTAINER_NAME:-ml-course-db}
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
