@@ -53,9 +53,12 @@ def _structure(text, delimiter):
 
 
 def load_csv(file, encoding, delimiter):
-    # Не интерпретировать названия вроде NA как пропущенные значения заголовка.
+    # Django FieldFile и BytesIO должны одинаково обрабатывать Windows-1251.
+    raw = file.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise CSVValidationError("Файл больше 5 МБ.")
     try:
-        df = pd.read_csv(file, encoding=encoding, sep=delimiter, low_memory=False,
+        df = pd.read_csv(StringIO(raw.decode(encoding)), sep=delimiter, low_memory=False,
                          compression=None, nrows=MAX_ROWS + 1)
     except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
         raise CSVValidationError("Не удалось прочитать таблицу. Проверьте формат CSV.") from exc
@@ -73,7 +76,7 @@ def validate_csv(filename, content):
     text, encoding = _decode(content)
     if not text.strip():
         raise CSVValidationError("Файл пуст.")
-    first = text.lstrip("\r\n").splitlines()[0]
+    first = next(iter(StringIO(text.lstrip("\r\n"), newline="")), "")
     # Сначала проверяем наиболее вероятный вариант, затем второй.
     errors = []
     for sep in sorted((",", ";"), key=first.count, reverse=True):

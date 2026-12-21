@@ -93,7 +93,11 @@ def run_detail(request, run_id):
     run = get_object_or_404(SandboxRun.objects.select_related("dataset"),
                             pk=run_id, dataset__owner=request.user)
     scores = []
-    for key, value in run.metrics.items():
+    order = ("Accuracy", "Precision", "Recall", "F1", "MAE", "RMSE", "MSE", "R²")
+    for key in order:
+        if key not in run.metrics:
+            continue
+        value = run.metrics[key]
         base = run.baseline_metrics[key]
         lower = key in ("MAE", "RMSE", "MSE")
         better = value < base if lower else value > base
