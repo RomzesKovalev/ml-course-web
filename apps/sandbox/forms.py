@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 
 from ml_core.csv_loader import MAX_BYTES, CSVValidationError, validate_csv
@@ -31,9 +33,9 @@ class TrainingForm(forms.Form):
     ])
     model_name = forms.ChoiceField(label="Модель")
     test_size = forms.DecimalField(
-        label="Доля тестовой выборки", min_value=10, max_value=50, decimal_places=0,
-        initial=20, widget=forms.NumberInput(attrs={
-            "type": "range", "min": 10, "max": 50, "step": 1, "class": "form-range"
+        label="Доля тестовой выборки", min_value=Decimal("0.1"), max_value=Decimal("0.5"), decimal_places=2,
+        initial=Decimal("0.2"), widget=forms.NumberInput(attrs={
+            "type": "range", "min": "0.1", "max": "0.5", "step": "0.01", "class": "form-range"
         }),
     )
 
@@ -48,7 +50,7 @@ class TrainingForm(forms.Form):
             self.fields[key].widget.attrs["class"] = "form-select"
 
     def clean_test_size(self):
-        return float(self.cleaned_data["test_size"] / 100)
+        return float(self.cleaned_data["test_size"])
 
     def clean(self):
         values = super().clean()

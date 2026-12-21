@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -14,6 +15,31 @@ from .models import SandboxDataset, SandboxRun
 
 def _dataset(request, dataset_id):
     return get_object_or_404(SandboxDataset, pk=dataset_id, owner=request.user)
+
+
+def _read(dataset):
+    with dataset.file.open("rb") as stream:
+        return load_csv(stream, dataset.encoding, dataset.delimiter)
+
+
+@login_required
+@never_cache
+@require_GET
+def frequencies(request, dataset_id, position):
+    dataset = _dataset(request, dataset_id)
+    try:
+        df = _read(dataset)
+    except (OSError, CSVValidationError) as exc:
+        raise Http404 from exc
+    categories = df.select_dtypes(exclude="number")
+    if position >= len(categories.columns):
+        raise Http404
+    series = categories.iloc[:, position]
+    counts = series.value_counts()
+    page = Paginator(list(counts.items()), 50).get_page(request.GET.get("page"))
+    return render(request, "sandbox/frequencies.html", {
+        "dataset": dataset, "column": series.name, "page": page,
+    })
 
 
 @login_required
@@ -59,8 +85,7 @@ def download(request, dataset_id):
 def dataset_detail(request, dataset_id):
     dataset = _dataset(request, dataset_id)
     try:
-        with dataset.file.open("rb") as stream:
-            df = load_csv(stream, dataset.encoding, dataset.delimiter)
+        df = _read(dataset)
     except (OSError, CSVValidationError):
         return render(request, "sandbox/dataset_detail.html", {
             "dataset": dataset, "missing": True,
