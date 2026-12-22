@@ -59,48 +59,50 @@
 
 
 ## Запуск проекта
+Для локального запуска нужны Docker Desktop в режиме Linux-контейнеров, Docker Compose v2 с поддержкой `--wait` и Python 3.12 для создания .env. Git нужен для клонирования. Интернет нужен для сборки образов и загрузки браузерных библиотек с CDN. Порт 8080 должен быть свободен.
 
-Для локального запуска нужны Python 3.12, Git и Docker Desktop. В третьем спринте в Docker работает PostgreSQL 16, а Django запускается локально. Для графиков, формул и стилей браузеру нужен доступ к CDN.
 
-
-### Установка в PowerShell
-Откройте корень проекта с manage.py и выполните команды
+### Первый запуск в PowerShell
+Откройте каталог с manage.py и docker-compose.yml из релиза. Для запуска в новом каталоге выполните
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key;print(get_random_secret_key())"
-notepad .env
+py -3.12 scripts/init_env.py
+docker compose up --build
+```
+Если Python установлен без py, используйте `python scripts/init_env.py`. Скрипт создаёт .env со случайными SECRET_KEY и DB_PASSWORD. Существующий .env он сохраняет. Чтобы сменить порт, измените HTTP_PORT перед запуском. Не публикуйте .env. Для проверки новой версии используйте отдельную копию проекта и новую базу.
+После запуска откройте [каталог](http://127.0.0.1:8080/). Гость может читать теорию. Для демонстраций и песочницы зарегистрируйтесь. Для работы в фоне добавьте к команде запуска `-d --wait`.
+
+
+### Что происходит при старте
+Образ web устанавливает зависимости командой `pip install --no-cache-dir -r requirements.txt`. PostgreSQL 16 хранит данные в томе postgres_data. После его готовности web выполняет миграции, сбор статики и настройку ролей. Если курсов нет, загружается fixtures/course.json. Затем запускается Gunicorn. Nginx принимает запросы на локальном порту 8080. В контейнере web используются DB_HOST=db, DB_PORT=5432 и DEBUG=False.
+При необходимости эти команды можно выполнить вручную из второго окна PowerShell. Последняя команда предназначена только для пустой базы, поскольку использует фиксированные идентификаторы.
+```powershell
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py collectstatic --noinput
+docker compose exec web python manage.py setup_roles
+docker compose exec web python manage.py loaddata fixtures/course.json
 ```
 
 
-Для новой установки запишите полученный ключ в SECRET_KEY в одинарных кавычках и задайте собственный DB_PASSWORD. Для локальной разработки оставьте DEBUG=True, DB_HOST=127.0.0.1 и ALLOWED_HOSTS=localhost,127.0.0.1. Значения DB_NAME, DB_USER, DB_PASSWORD и DB_PORT должны совпадать у Django и контейнера. Существующий .env и пароль уже созданной базы сохраняйте. Не добавляйте .env и media/ в Git.
-
-
-### Начальное наполнение
-Запустите Docker Desktop и дождитесь готовности движка. Загрузку учебного курса выполняйте на новой базе, поскольку фикстура содержит фиксированные идентификаторы.
+### Администратор и преподаватель
 ```powershell
-docker compose up -d --wait db
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py setup_roles
-.\.venv\Scripts\python.exe manage.py loaddata fixtures/course.json
-.\.venv\Scripts\python.exe scripts/sandbox_samples.py
-.\.venv\Scripts\python.exe -m pytest -q
+docker compose exec web python manage.py createsuperuser
 ```
+Войдите в [админку](http://127.0.0.1:8080/admin/). Для преподавателя создайте отдельную учётную запись, задайте роль преподавателя, включите статус персонала и добавьте в группу «Преподаватели». Оставьте флаг суперпользователя выключенным. Войдите под этой записью и добавьте урок в выбранный модуль.
 
 
-### Повторный запуск
+### Проверка и остановка
 ```powershell
-docker compose up -d --wait db
-.\.venv\Scripts\python.exe manage.py runserver
+docker compose ps
+docker compose exec web python manage.py check --deploy
+docker compose exec web python -m pytest -q
+docker compose logs --tail 40 web
+docker compose down
 ```
+Повторный запуск с сохранением данных — `docker compose up -d --wait`. Команда `docker compose down -v` удаляет тома с базой и файлами. Применяйте её только в одноразовой тестовой копии. При сохранённом .env после удаления тестовых томов достаточно `docker compose up --build`.
+Локальный HTTP вызывает предупреждения W004, W008, W012 и W016. Перед публикацией в интернете настройте HTTPS, защищённые cookies, перенаправление и HSTS для своего домена.
 
 
-Откройте [сайт](http://127.0.0.1:8000/). Для эксперимента зарегистрируйтесь, перейдите в раздел «Песочница» и выберите data/sandbox_samples/iris.csv. Оставьте target, LogisticRegression и 20%. Для остановки Django нажмите Ctrl+C. Команда `docker compose stop db` останавливает базу с сохранением данных. Для создания администратора используется `python manage.py createsuperuser` в активном окружении.
-
-
-[Проверка песочницы](docs/sandbox_check.md) · [Интерфейс до и после](docs/ui_rules.md) · [Глава 2](docs/report/chapter2.md)
-
+[Сценарий MVP](docs/release.md) · [Бэклог](docs/backlog.md) · [Проверка песочницы](docs/sandbox_check.md) · [Интерфейс](docs/ui_rules.md) · [Глава 2](docs/report/chapter2.md)
 
 
 ## Состав команды

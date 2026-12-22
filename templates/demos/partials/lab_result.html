@@ -1,0 +1,29 @@
+{% if form.errors %}<div class="alert alert-danger" role="alert">Проверьте диапазоны параметров. {{ form.errors }}</div>
+{% else %}
+<div class="lab-values" data-step="{{ step|default:0 }}" data-finished="{{ finished|yesno:'yes,no' }}" aria-live="polite">
+{% if cluster %}
+<span>Шаг <b>{{ step }}</b></span><span>Инерция <b>{{ inertia|floatformat:2 }}</b></span>
+<span>Макс. сдвиг <b>{{ shift|floatformat:3 }}</b></span>
+{% if finished %}<strong>Сходимость достигнута</strong>{% endif %}
+{% else %}
+<span>Обучение · 182 точки <b>{{ training|floatformat:2 }}%</b></span>
+<span>Тест · 78 точек <b>{{ test|floatformat:2 }}%</b></span>
+<span>Разница <b>{{ gap|floatformat:2 }} п. п.</b></span>
+{% endif %}
+</div>
+{% if map %}
+<section class="sheet"><h2>Калифорния · 300 наблюдений</h2>
+<p>Малые точки — наблюдения, крупные с контуром — центры. Расстояние в градусах приближённое. Источник — California Housing, перепись 1990 года.</p>
+<iframe title="Кластеры на карте Калифорнии" sandbox="allow-scripts" srcdoc="{{ map }}" class="geo"></iframe></section>
+{% endif %}
+<div {% if cluster %}class="plot-pair"{% endif %}>
+<section class="sheet"><h2>{% if cluster %}Группы и центры{% else %}Области классов{% endif %}</h2>
+<div class="lab-chart" id="graph-0"></div>
+{% if cluster %}Крест — текущий центр, пустой круг — его предыдущее положение. На шаге 0 показан старт.
+{% elif k == 1 %}При k = 1 модель запоминает обучение. Маленькие островки и отставание тестовой точности указывают на переобучение.{% endif %}
+</section>
+{% if cluster %}<section class="sheet"><h2>Метод локтя</h2><div class="lab-chart" id="graph-1"></div>
+Отмечен выбранный k после сходимости. Для каждого k выполнен один запуск, поэтому возможны локальные минимумы.</section>{% endif %}
+</div>
+{{ graphs|json_script:"lab-graphs" }}
+{% endif %}

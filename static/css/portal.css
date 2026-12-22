@@ -121,3 +121,14 @@ form input[type=range] { border: none; padding: 0; height: 32px; }
     .reader .lesson-content { font-size: 1rem; }
     #classification-loading { display: block; margin: 6px 0 0 !important; }
 }
+.lab-controls, .lab-values, .step-actions { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.lab-controls { margin:0; }
+.lab-controls > div { flex:1 1 180px; min-width:0; }
+.lab-controls .step-actions { flex:1 1 355px; gap:6px; }
+.lab-controls .form-select { min-height:44px; }
+.lab-controls output { background:var(--tint); padding:0 10px; color:var(--blue); border-radius:6px; }
+.lab-values { margin-bottom:22px; color:var(--quiet); gap:12px 34px; }
+.lab-values b { font-size:1.35rem; padding-left:6px; color:var(--blue); }
+.lab-values strong { color:#00614b; }
+.lab-chart { height:415px; }
+.geo { border:none; width:100%; height:520px; border-radius:12px; }

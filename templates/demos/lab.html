@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} · Машинное обучение{% endblock %}
+{% block content %}
+<div class="experiment">
+<a class="back" href="{% url 'demos' %}">← Демонстрации</a>
+<div class="eyebrow">{% if cluster %}Кластеризация · 04{% else %}Классификация · 03{% endif %}</div>
+<h1>{{ title }}</h1>
+<p class="leadtext">{% if cluster %}Проследите, как центры перемещаются к средним координатам своих групп.{% else %}Измените число соседей и сравните качество на знакомых и новых точках.{% endif %}</p>
+<form class="sheet lab-controls" id="lab-form" method="get" hx-get="{{ request.path }}" hx-trigger="submit, input delay:250ms" hx-sync="this:replace" hx-target="#lab-result" hx-indicator="#pending">
+{% for field in form.visible_fields %}
+<div><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.widget.input_type == "range" %} <output for="{{ field.id_for_label }}"></output>{% endif %}</label>
+{{ field }}
+{% if field.field.widget.input_type == "range" %}<small class="limits"><span>{{ field.field.min_value }}</span><span>{{ field.field.max_value }}</span></small>{% endif %}
+</div>
+{% endfor %}
+{% if cluster %}
+<input type="hidden" name="step" id="id_step" value="0">
+<div class="step-actions">
+<button type="submit" class="btn btn-primary" data-step="next">Шаг</button>
+<button type="submit" class="btn btn-outline-primary" data-step="300">До сходимости</button>
+<button type="submit" class="btn btn-link" data-step="0">Сначала</button>
+</div>
+{% endif %}
+</form>
+<div id="pending" class="htmx-indicator" role="status">Пересчёт…</div>
+<div id="lab-result">{% include "demos/partials/lab_result.html" %}</div>
+<section class="sheet"><h2>Попробуйте самостоятельно</h2>
+{% if cluster %}
+<p>Инерция — сумма квадратов расстояний от точек до ближайших центров. Чем меньше инерция, тем компактнее группы. Рост числа групп сам по себе снижает оптимальную инерцию.</p>
+<ol><li>Сделайте два шага при k = 4. Какая группа изменилась сильнее?</li>
+<li>Сравните случайный старт и k-means++. Сколько шагов занял каждый запуск?</li>
+<li>Найдите изгиб графика локтя. Почему минимальная инерция не определяет лучший k?</li>
+<li>Включите карту и сравните группы при k = 2 и k = 6.</li></ol>
+<a href="/courses/machine-learning/clustering/kmeans-algorithm/">Как работает k-means и почему градусы не равны километрам</a>
+{% else %}
+<p>Каждая точка сетки получает класс по голосам k ближайших соседей. При весе по расстоянию ближайшие точки влияют сильнее. Кружки обозначают обучение, ромбы — тест.</p>
+<ol><li>При k = 1 и шуме 0,32 найдите маленькие островки другого цвета. Сравните точность двух выборок.</li>
+<li>Увеличьте k до 11. Как изменилась граница?</li>
+<li>Выберите два облака и сравните оба способа голосования при шуме 0,55.</li></ol>
+{% endif %}
+</section>
+</div>
+<script defer src="{% static 'js/labs.js' %}"></script>
+{% endblock %}

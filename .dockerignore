@@ -1,0 +1,13 @@
+.git
+.env*
+.venv
+venv
+media
+staticfiles
+docs
+data/sandbox_samples
+notebooks
+__pycache__
+*.pyc
+.pytest_cache
+*.bundle

@@ -1,3 +1,6 @@
+from django.conf import settings
+from django.http import HttpResponse
+from django.utils.http import content_disposition_header
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
@@ -71,6 +74,11 @@ def sandbox_home(request):
 @require_GET
 def download(request, dataset_id):
     dataset = _dataset(request, dataset_id)
+    if settings.NGINX_MEDIA:
+        response = HttpResponse(content_type="application/octet-stream")
+        response["X-Accel-Redirect"] = dataset.file.url
+        response["Content-Disposition"] = content_disposition_header(True, dataset.original_name)
+        return response
     try:
         stream = dataset.file.open("rb")
     except FileNotFoundError as exc:
