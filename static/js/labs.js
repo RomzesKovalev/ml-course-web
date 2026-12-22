@@ -29,7 +29,7 @@
         const action = e.submitter?.dataset.step || "0";
         step.value = action === "next" ? +result.querySelector(".lab-values").dataset.step + 1 : action;
     }, true);
-    result.addEventListener("htmx:afterSwap", draw);
+    result.addEventListener("htmx:afterSettle", draw);
     form.addEventListener("htmx:responseError", () => {
         document.querySelector("#pending").textContent = "Не удалось обновить график. Повторите запрос.";
         document.querySelector("#pending").classList.remove("htmx-indicator");
