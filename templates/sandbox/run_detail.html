@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Результат · {{ run.model_name }}{% endblock %}
+{% block content %}
+<div class="lab" hx-disable>
+    <a class="back" href="{% url 'sandbox_dataset' run.dataset.pk %}">← {{ run.dataset.original_name }}</a>
+    <div class="eyebrow">{{ run.get_task_type_display }} · Запуск №{{ run.pk }}</div>
+    <h1>{{ run.model_name }}</h1>
+    <div class="toolbar">
+        <p>Цель <strong>{{ run.target_column }}</strong> · Обучение {{ run.results.train }} · Тест {{ run.results.test }} ({{ percent }}%) · Исключено {{ run.results.excluded }}</p>
+        <a href="{% url 'sandbox' %}#history">История</a>
+        <a class="btn btn-primary" href="{% url 'sandbox_dataset' run.dataset.pk %}#train">Новый эксперимент</a>
+    </div>
+    <section class="sheet">
+        <h2>Качество на тестовой выборке</h2>
+        <p>Базовая модель {{ run.results.baseline }} {% if matrices %}всегда выбирает самый частый класс{% else %}предсказывает среднее значение цели{% endif %} из обучающей выборки.</p>
+        <div class="table-responsive"><table class="grid score">
+            <thead><tr><th>Метрика</th><th>Ваша модель</th><th>Базовая модель</th><th>Сравнение</th></tr></thead>
+            <tbody>{% for name, value, base, lower, outcome in scores %}
+            <tr><th>{{ name }} {% if lower %}↓{% else %}↑{% endif %}</th><td><strong>{{ value|floatformat:4 }}</strong></td>
+                <td>{{ base|floatformat:4 }}</td><td><span class="{% if outcome == 'Лучше' %}good{% endif %}">{{ outcome }}</span></td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        <small>Стрелка показывает, какое значение лучше. ↑ выше, ↓ ниже.
+            {% if matrices %}{% if run.results.labels|length == 2 %}Положительный класс — {{ run.results.labels.1 }}.{% else %}Precision, Recall и F1 усреднены по классам (macro).{% endif %}{% endif %}
+        </small>
+    </section>
+    {% if matrices %}
+    <section class="sheet">
+        <h2>Матрицы ошибок</h2>
+        <p>Строки показывают фактический класс, столбцы — прогноз. На диагонали стоят правильные ответы.</p>
+        <div class="plot-pair">
+            {% for name, rows in matrices %}
+            <div class="table-responsive"><table class="grid matrix">
+                <caption>{{ name }}</caption>
+                <thead><tr><th>Факт / прогноз</th>{% for c in run.results.labels %}<th>{{ c|truncatechars:30 }}</th>{% endfor %}</tr></thead>
+                <tbody>{% for actual, cells in rows %}<tr><th>{{ actual|truncatechars:30 }}</th>
+                {% for n in cells %}<td {% if forloop.counter == forloop.parentloop.counter %}class="hit"{% endif %}>{{ n }}</td>{% endfor %}
+                </tr>{% endfor %}</tbody>
+            </table></div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    <details class="sheet"><summary>Условия эксперимента</summary>
+        <p>Признаки — {{ run.feature_columns|join:", " }}.</p>
+        <p>random_state = {{ run.random_state }}{% for key, value in run.parameters.items %} · {{ key }} = {{ value }}{% endfor %}</p>
+        <p>Медианное заполнение пропусков → стандартизация → {{ run.model_name }}.</p>
+    </details>
+</div>
+{% endblock %}
