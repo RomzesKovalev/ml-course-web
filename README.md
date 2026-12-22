@@ -60,7 +60,46 @@
 
 ## Запуск проекта
 
-Пока не готово.
+Для локального запуска нужны Python 3.12, Git и Docker Desktop. В третьем спринте в Docker работает PostgreSQL 16, а Django запускается локально. Для графиков, формул и стилей браузеру нужен доступ к CDN.
+
+
+### Установка в PowerShell
+Откройте корень проекта с manage.py и выполните команды
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key;print(get_random_secret_key())"
+notepad .env
+```
+
+
+Для новой установки запишите полученный ключ в SECRET_KEY в одинарных кавычках и задайте собственный DB_PASSWORD. Для локальной разработки оставьте DEBUG=True, DB_HOST=127.0.0.1 и ALLOWED_HOSTS=localhost,127.0.0.1. Значения DB_NAME, DB_USER, DB_PASSWORD и DB_PORT должны совпадать у Django и контейнера. Существующий .env и пароль уже созданной базы сохраняйте. Не добавляйте .env и media/ в Git.
+
+
+### Начальное наполнение
+Запустите Docker Desktop и дождитесь готовности движка. Загрузку учебного курса выполняйте на новой базе, поскольку фикстура содержит фиксированные идентификаторы.
+```powershell
+docker compose up -d --wait db
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py setup_roles
+.\.venv\Scripts\python.exe manage.py loaddata fixtures/course.json
+.\.venv\Scripts\python.exe scripts/sandbox_samples.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+
+### Повторный запуск
+```powershell
+docker compose up -d --wait db
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+
+Откройте [сайт](http://127.0.0.1:8000/). Для эксперимента зарегистрируйтесь, перейдите в раздел «Песочница» и выберите data/sandbox_samples/iris.csv. Оставьте target, LogisticRegression и 20%. Для остановки Django нажмите Ctrl+C. Команда `docker compose stop db` останавливает базу с сохранением данных. Для создания администратора используется `python manage.py createsuperuser` в активном окружении.
+
+
+[Проверка песочницы](docs/sandbox_check.md) · [Интерфейс до и после](docs/ui_rules.md) · [Глава 2](docs/report/chapter2.md)
 
 
 
