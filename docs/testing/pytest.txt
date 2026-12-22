@@ -1,0 +1,80 @@
+........................................................................ [ 34%]
+........................................................................ [ 69%]
+...............................................................          [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                                      Stmts   Miss   Cover   Missing
+----------------------------------------------------------------------------------------
+apps/__init__.py                                              0      0 100.00%
+apps/accounts/__init__.py                                     0      0 100.00%
+apps/accounts/admin.py                                       10      0 100.00%
+apps/accounts/apps.py                                         5      0 100.00%
+apps/accounts/forms.py                                       14      0 100.00%
+apps/accounts/management/__init__.py                          0      0 100.00%
+apps/accounts/management/commands/__init__.py                 0      0 100.00%
+apps/accounts/management/commands/setup_roles.py              9      0 100.00%
+apps/accounts/migrations/0001_initial.py                      8      0 100.00%
+apps/accounts/migrations/__init__.py                          0      0 100.00%
+apps/accounts/models.py                                      13      1  92.31%   24
+apps/accounts/urls.py                                         5      0 100.00%
+apps/accounts/views.py                                       14      3  78.57%   10, 20-22
+apps/courses/__init__.py                                      0      0 100.00%
+apps/courses/admin.py                                        29      0 100.00%
+apps/courses/apps.py                                          5      0 100.00%
+apps/courses/management/__init__.py                           0      0 100.00%
+apps/courses/management/commands/__init__.py                  0      0 100.00%
+apps/courses/management/commands/load_lesson_content.py      32     32   0.00%   1-106
+apps/courses/migrations/0001_initial.py                       6      0 100.00%
+apps/courses/migrations/__init__.py                           0      0 100.00%
+apps/courses/models.py                                       38      3  92.11%   29, 68, 110
+apps/courses/templatetags/__init__.py                         0      0 100.00%
+apps/courses/templatetags/course_filters.py                  23      0 100.00%
+apps/courses/urls.py                                          4      0 100.00%
+apps/courses/views.py                                        13      3  76.92%   21-32
+apps/demos/__init__.py                                        0      0 100.00%
+apps/demos/admin.py                                           8      0 100.00%
+apps/demos/apps.py                                            5      0 100.00%
+apps/demos/figures.py                                        53      0 100.00%
+apps/demos/forms.py                                           8      0 100.00%
+apps/demos/labs.py                                           91      0 100.00%
+apps/demos/migrations/0001_initial.py                         6      0 100.00%
+apps/demos/migrations/__init__.py                             0      0 100.00%
+apps/demos/models.py                                         18      1  94.44%   54
+apps/demos/urls.py                                            4      0 100.00%
+apps/demos/views.py                                          60      1  98.33%   25
+apps/sandbox/__init__.py                                      0      0 100.00%
+apps/sandbox/admin.py                                         1      0 100.00%
+apps/sandbox/apps.py                                          5      0 100.00%
+apps/sandbox/charts.py                                       24      1  95.83%   18
+apps/sandbox/forms.py                                        39      0 100.00%
+apps/sandbox/migrations/0001_initial.py                       8      0 100.00%
+apps/sandbox/migrations/__init__.py                           0      0 100.00%
+apps/sandbox/models.py                                       37      1  97.30%   27
+apps/sandbox/views.py                                       108      7  93.52%   35-36, 39, 84-85, 97-98
+config/__init__.py                                            0      0 100.00%
+config/asgi.py                                                4      4   0.00%   10-16
+config/settings.py                                           31      0 100.00%
+config/urls.py                                                9      0 100.00%
+config/wsgi.py                                                4      4   0.00%   10-16
+manage.py                                                    11     11   0.00%   3-22
+ml_core/__init__.py                                           0      0 100.00%
+ml_core/classification.py                                    43      0 100.00%
+ml_core/clustering.py                                        28      0 100.00%
+ml_core/csv_loader.py                                        77      9  88.31%   23, 43, 59, 63-64, 73, 78, 87, 89
+ml_core/eda.py                                               23      3  86.96%   30, 34-35
+ml_core/neighbors.py                                         15      0 100.00%
+ml_core/regression.py                                        64      4  93.75%   44, 47, 50, 53
+ml_core/training.py                                          81     11  86.42%   65, 67, 74, 81, 83, 95, 97, 104, 114-116
+scripts/__init__.py                                           0      0 100.00%
+scripts/benchmark_classification.py                          62     62   0.00%   1-155
+scripts/benchmark_gradient_descent.py                        59     59   0.00%   1-132
+scripts/generate_regression_figures.py                       53     53   0.00%   2-112
+scripts/generate_theory_figures.py                          187    187   0.00%   1-495
+scripts/init_env.py                                          10     10   0.00%   2-13
+scripts/measure_checkpoint.py                               107    107   0.00%   2-131
+scripts/sandbox_samples.py                                   16      3  81.25%   28-30
+----------------------------------------------------------------------------------------
+TOTAL                                                      1587    580  63.45%
+Required test coverage of 60% reached. Total coverage: 63.45%
+207 passed in 28.08s

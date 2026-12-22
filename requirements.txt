@@ -44,3 +44,5 @@ urllib3==2.8.0
 webencodings==0.6.1
 xyzservices==2026.9.1
 gunicorn==23.0.0
+coverage==7.18.0
+pytest-cov==7.1.0

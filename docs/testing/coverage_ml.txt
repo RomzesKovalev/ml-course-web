@@ -1,0 +1,12 @@
+Name                        Stmts   Miss   Cover   Missing
+----------------------------------------------------------
+ml_core/__init__.py             0      0 100.00%
+ml_core/classification.py      43      0 100.00%
+ml_core/clustering.py          28      0 100.00%
+ml_core/csv_loader.py          77      9  88.31%   23, 43, 59, 63-64, 73, 78, 87, 89
+ml_core/eda.py                 23      3  86.96%   30, 34-35
+ml_core/neighbors.py           15      0 100.00%
+ml_core/regression.py          64      4  93.75%   44, 47, 50, 53
+ml_core/training.py            81     11  86.42%   65, 67, 74, 81, 83, 95, 97, 104, 114-116
+----------------------------------------------------------
+TOTAL                         331     27  91.84%

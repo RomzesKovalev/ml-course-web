@@ -1,0 +1,66 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наблюдения за участниками • ML</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#172d47;background:#f2f6fb;margin:0}main{max-width:1120px;padding:20px;margin:auto}h1{font-size:30px;letter-spacing:-.7px}article{background:white;border:1px solid #dae1ec;padding:16px;border-radius:12px;margin:16px 0}h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:14px;font-weight:600}select,input,button,textarea{padding:10px;font:inherit;border:1px solid #acbacb;border-radius:6px;max-width:100%}textarea{width:100%;min-height:64px}button{background:#154fba;color:white;cursor:pointer;border:none}button:disabled{opacity:.55}input{width:100px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#msg{color:#993019;font-weight:bold}small{color:#445a75}
+</style>
+<main><h1>Проверка удобства портала</h1>
+<p>Дайте участнику пять заданий. Не подсказывайте решение. Записывайте только анонимные наблюдения с согласия участника. Лимит — 300 секунд на попытку.</p>
+<div class="row"><label>Число студентов <select id="count"><option>3</option><option>4</option><option>5</option></select></label>
+<label>Участник <select id="person"></select></label><span id="summary"></span></div>
+<small>Данные хранятся только в этой вкладке. До закрытия страницы скачайте отчёт. Переключаться между участниками можно.</small>
+<div id="items"></div>
+<label>Выявленные проблемы с номерами заданий<textarea id="problems"></textarea></label>
+<label>Предлагаемые исправления<textarea id="ideas"></textarea></label>
+<label>Что уже исправлено и как перепроверено<textarea id="fixed"></textarea></label>
+<button id="save">Скачать отчёт</button> <span id="msg" role="status"></span></main>
+<script>
+const $=id=>document.getElementById(id);
+const tasks=['Найдите формулу MSE и объясните смысл нулевой ошибки.','Найдите скорость обучения, при которой спуск расходится.','Подберите ненулевой порог с Recall ≥ 0,95 и назовите Precision.','Сравните разрыв точности при k = 1 и k = 30 на двух лунах с шумом 0,32.','Загрузите iris.csv, обучите LogisticRegression и сравните F1 с базовой моделью.'];
+const rows=Array.from({length:5},()=>tasks.map(()=>({status:'',time:'',error:'',quote:''})));
+const labels=['','Самостоятельно','С помощью','Не выполнено'];
+const selected=()=>rows.slice(0,Number($('count').value));
+const ready=r=>r.status && Number(r.time)>0 && Number(r.time)<=300 && r.error.trim();
+let running=false;
+function stats(){
+ $('summary').textContent='Заполнено '+selected().flat().filter(ready).length+' из '+selected().length*5;
+}
+function people(){
+ $('person').replaceChildren(...selected().map((_,i)=>new Option('У'+(i+1),i)));render();
+}
+function render(){
+ $('items').replaceChildren();
+ rows[+$('person').value].forEach((r,i)=>{
+ const el=document.createElement('article');
+ el.innerHTML='<h2></h2><div class="row"><label>Итог<br><select id="status'+i+'"></select></label><label>Секунды<br><input type="number" min="1" max="300" id="time'+i+'"></label><button>Старт</button></div><label>Ошибки или «нет»<textarea id="error'+i+'"></textarea></label><label>Дословный комментарий, если есть<textarea id="quote'+i+'"></textarea></label>';
+ $('items').append(el);
+ el.querySelector('h2').textContent=(i+1)+'. '+tasks[i];
+ labels.forEach(s=>$('status'+i).add(new Option(s||'Выберите',s)));
+ for(const key of Object.keys(r)){let box=$(key+i);box.value=r[key];box.oninput=()=>{r[key]=box.value;stats()}}
+ let timer,button=el.querySelector('button');
+ button.onclick=()=>{
+  running=!running;
+  for(let b of document.querySelectorAll('button,#count,#person'))if(b!==button)b.disabled=running;
+  button.textContent=running?'Стоп':'Старт';
+  if(!running){clearInterval(timer);stats();return}
+  let start=Date.now();
+  function update(){let t=Math.min(300,Math.max(1,Math.ceil((Date.now()-start)/1000)));r.time=$('time'+i).value=String(t);if(t===300)button.click()}
+  update();timer=setInterval(update,250);
+ };
+ }); stats();
+}
+$('count').onchange=people;$('person').onchange=render;people();
+function clean(s){return s.trim().replaceAll('|','/').replace(/[\r\n]+/g,' ').replaceAll('<','&lt;')||'—'}
+$('save').onclick=()=>{
+ const data=selected(),all=data.flat();
+ if(!all.every(ready)||!['problems','ideas','fixed'].every(k=>$(k).value.trim())){
+ $('msg').textContent='Заполните все попытки и три поля выводов. Если исправлений нет, укажите это.';return}
+ let parts=['# Юзабилити-тестирование','## Методика\nУчастников — '+data.length+'. Лимит — 300 секунд на задание. Успехом считается самостоятельное выполнение. Время — медиана самостоятельных попыток.','## Задания и результаты\n| № | Задание | Успех | Медиана, с |\n|---|---|---|---|'];
+ tasks.forEach((s,i)=>{let t=data.map(a=>a[i]).filter(r=>r.status===labels[1]).map(r=>+r.time).sort((a,b)=>a-b);
+ let m=t.length?(t[Math.floor((t.length-1)/2)]+t[Math.floor(t.length/2)])/2:'—';
+ parts[2]+='\n| '+(i+1)+' | '+s+' | '+t.length+'/'+data.length+' ('+Math.round(100*t.length/data.length)+' %) | '+m+' |'});
+ parts.push('## Наблюдения\n| Студент | № | Результат | Секунды | Ошибки | Комментарий |\n|---|---|---|---|---|---|');
+ data.forEach((a,u)=>a.forEach((r,i)=>parts[3]+='\n| У'+(u+1)+' | '+(i+1)+' | '+r.status+' | '+r.time+' | '+clean(r.error)+' | '+clean(r.quote)+' |'));
+ for(const [id,title] of [['problems','Проблемы'],['ideas','Предложения'],['fixed','Исправления и повторная проверка']])parts.push('## '+title+'\n'+clean($(id).value));
+ const link=document.createElement('a');link.download='usability.md';link.href=URL.createObjectURL(new Blob([parts.join('\n\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));link.click();$('msg').textContent='Сохраните файл в docs/testing/.';
+};
+</script></html>
