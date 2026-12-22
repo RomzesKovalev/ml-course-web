@@ -115,3 +115,7 @@
 ## Геоданные демонстрации k-means
 Для карты выбраны 300 пар координат из [California Housing](https://raw.githubusercontent.com/ageron/handson-ml2/master/datasets/housing/housing.csv), исходные данные переписи США 1990 года. Из 20 640 записей без заголовка выбраны 300 строк функцией random.Random(42).sample. Сохранены только longitude и latitude. [Описание набора](https://www.dcc.fc.up.pt/~ltorgo/Regression/cal_housing.html).
 Контур штата взят из [us-states.json](https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json). В этом режиме внешние тайлы OpenStreetMap не запрашиваются. До коммерческого распространения следует отдельно подтвердить права на используемые копии геоданных или заменить их данными с явной лицензией.
+
+
+## Локальные библиотеки интерфейса
+В static/vendor хранятся файлы из npm-пакетов bootstrap 5.3.3 с Popper, htmx.org 2.0.4, plotly.js-dist-min 3.0.1, katex 0.16.22 и leaflet 1.9.4. Тексты лицензий поставляются вместе с библиотеками. Для работы интерфейса установка Node.js не нужна.
