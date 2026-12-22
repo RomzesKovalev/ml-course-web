@@ -1,11 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import views, labs
 
 
 app_name = "demos"
 
 urlpatterns = [
+    path("knn/", labs.lab, {"kind": "knn"}, name="knn"),
+    path("kmeans/", labs.lab, {"kind": "kmeans"}, name="kmeans"),
     path(
         "gradient-descent/",
         views.gradient_descent_demo,
