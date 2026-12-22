@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Песочница · Машинное обучение{% endblock %}
 {% block content %}
 <div class="lab" hx-disable>
@@ -18,8 +19,13 @@
         </div>
         <form class="uploader" method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            <label for="id_file">Выберите CSV-файл</label>
-            {{ form.file }}
+            <label for="id_file">Файл с данными</label>
+            <div class="file-picker">
+                {{ form.file }}
+                <span aria-hidden="true">Выбрать CSV</span>
+                <span id="filename" aria-live="polite">Файл не выбран</span>
+            </div>
+            <script defer src="{% static 'js/upload.js' %}"></script>
             <div role="alert">{{ form.file.errors }}</div>
             <button type="submit" class="btn btn-primary">Загрузить и изучить →</button>
             <small>Файл и результаты видны только вам.</small>
