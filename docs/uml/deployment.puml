@@ -1,57 +1,24 @@
 @startuml
-top to bottom direction
-
 skinparam shadowing false
-skinparam defaultFontName Arial
-skinparam defaultFontSize 14
-skinparam nodesep 30
-skinparam ranksep 40
-
-title Диаграмма развёртывания веб-проекта\n«Машинное обучение»
-
-node "Устройство пользователя" {
-    artifact "Веб-браузер" as Browser
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #24569b
+skinparam nodesep 42
+skinparam ranksep 44
+actor "Пользователь" as u
+node "Docker Compose · локальный запуск" {
+  node "nginx\nnginx:stable-alpine" as proxy
+  node "web · Python 3.12\nGunicorn + Django + ml_core" as app
+  database "db\nPostgreSQL 16" as db
+  folder "static_data" as s
+  folder "media_data" as m
+  folder "postgres_data" as pg
+  proxy --> app : HTTP 8000
+  proxy -left-> s : чтение
+  proxy -right-> m : только internal
+  app --> s : collectstatic
+  app --> m : CSV
+  app --> db : SQL 5432
+  db --> pg
 }
-
-node "Сервер" {
-
-    node "Docker Engine / Docker Compose" {
-
-        frame "Внутренняя сеть Docker" {
-
-            node "Контейнер nginx" as Nginx {
-                artifact "Nginx\nОбратный прокси-сервер"
-            }
-
-            node "Контейнер web" as Web {
-                artifact "Gunicorn"
-                artifact "Django 5.2"
-                artifact "Python 3.12"
-                artifact "ml_core"
-            }
-
-            node "Контейнер db" as DB {
-                database "PostgreSQL 16"
-            }
-
-            Nginx -down-> Web : HTTP :8000
-            Web -down-> DB : TCP :5432
-        }
-
-        storage "Docker volumes" {
-            folder "static_data\nСтатические файлы" as Static
-            folder "media_data\nЗагруженные CSV" as Media
-            folder "postgres_data\nДанные PostgreSQL" as PgData
-        }
-
-        Web --> Static : Запись
-        Nginx --> Static : Чтение
-        Web --> Media : Чтение / запись
-        DB --> PgData : Чтение / запись
-    }
-}
-
-Browser -down-> Nginx : HTTP :80 / HTTPS :443
-
+u --> proxy : 127.0.0.1:8080 → 80
 @enduml
-
