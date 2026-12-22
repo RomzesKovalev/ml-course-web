@@ -6,6 +6,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.shortcuts import render
+from django.templatetags.static import static
 from django.views.decorators.http import require_GET
 
 from ml_core.clustering import elbow, points, steps
@@ -64,8 +65,8 @@ def neighbors(dataset, noise, k, weights):
 
 def map_html(x, labels, old, centers):
     m = folium.Map(location=[37, -119], zoom_start=5, control_scale=True, prefer_canvas=True, tiles=None)
-    m.default_js = m.default_js[:1]
-    m.default_css = m.default_css[:1]
+    m.default_js = [("leaflet", static("vendor/leaflet/leaflet.js"))]
+    m.default_css = [("leaflet_css", static("vendor/leaflet/leaflet.css"))]
     outline = json.loads(Path(__file__).with_name("california.json").read_text())
     folium.GeoJson(outline, style_function=lambda _: {
         "weight": 1.5, "color": "#7793a9", "fillColor": "#fbfcff", "fillOpacity": .92
