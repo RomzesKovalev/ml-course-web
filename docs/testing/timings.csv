@@ -1,0 +1,81 @@
+demo,params,uncached_ms,cached_ms
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 20, ""learning_rate"": 0.01}",248.33338400003413,6.967645000258926
+classification_calculate,"{""threshold"": 0.03}",269.48789800007944,10.900321999542939
+knn,"{""dataset"": ""moons"", ""k"": 1, ""noise"": 0.1, ""weights"": ""distance""}",62.588612000581634,162.03662499992788
+kmeans,"{""init"": ""random"", ""k"": 2, ""mode"": ""plane"", ""step"": 0}",28.000164999866684,2.552894000473316
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 40, ""learning_rate"": 0.02}",104.54208200007997,6.746070999724907
+classification_calculate,"{""threshold"": 0.08}",271.66929399936635,5.864927999937208
+knn,"{""dataset"": ""blobs"", ""k"": 2, ""noise"": 0.12, ""weights"": ""distance""}",59.50239699996018,4.101519999494485
+kmeans,"{""init"": ""random"", ""k"": 2, ""mode"": ""map"", ""step"": 1}",172.8218640000705,5.4829850005262415
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 60, ""learning_rate"": 0.03}",80.4704189995391,6.590113999664027
+classification_calculate,"{""threshold"": 0.12}",258.8709530000415,6.191826000758738
+knn,"{""dataset"": ""moons"", ""k"": 3, ""noise"": 0.14, ""weights"": ""uniform""}",63.869304999570886,4.482579999603331
+kmeans,"{""init"": ""k-means++"", ""k"": 3, ""mode"": ""plane"", ""step"": 2}",35.13247099999717,2.9882859998906497
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 80, ""learning_rate"": 0.04}",103.89038899938896,6.847941000160063
+classification_calculate,"{""threshold"": 0.18}",300.8996560001833,5.992717000481207
+knn,"{""dataset"": ""blobs"", ""k"": 4, ""noise"": 0.16, ""weights"": ""uniform""}",60.588774000279955,4.075907999322226
+kmeans,"{""init"": ""k-means++"", ""k"": 3, ""mode"": ""map"", ""step"": 3}",182.09275600020192,4.226264999488194
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 100, ""learning_rate"": 0.05}",91.30784999979369,6.219336999492953
+classification_calculate,"{""threshold"": 0.23}",268.7439639994409,5.850352000379644
+knn,"{""dataset"": ""moons"", ""k"": 5, ""noise"": 0.18, ""weights"": ""distance""}",60.27705699943908,4.656569999497151
+kmeans,"{""init"": ""random"", ""k"": 4, ""mode"": ""plane"", ""step"": 4}",26.226519999909215,2.425812000183214
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 120, ""learning_rate"": 0.06}",84.70747100000153,6.393448000380886
+classification_calculate,"{""threshold"": 0.28}",264.2186409993883,5.545383999560727
+knn,"{""dataset"": ""blobs"", ""k"": 6, ""noise"": 0.2, ""weights"": ""distance""}",60.52492000071652,4.154516000198782
+kmeans,"{""init"": ""random"", ""k"": 4, ""mode"": ""map"", ""step"": 5}",332.35013899957266,4.470470999876852
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 140, ""learning_rate"": 0.07}",89.25036800064845,6.358106999869051
+classification_calculate,"{""threshold"": 0.33}",249.3901249999908,5.922071999520995
+knn,"{""dataset"": ""moons"", ""k"": 7, ""noise"": 0.22, ""weights"": ""uniform""}",61.425165999935416,3.962820000197098
+kmeans,"{""init"": ""k-means++"", ""k"": 5, ""mode"": ""plane"", ""step"": 6}",33.55069499957608,2.7633190002234187
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 160, ""learning_rate"": 0.08}",72.29750100032106,7.080782000230101
+classification_calculate,"{""threshold"": 0.38}",272.3329130003549,5.924564999986615
+knn,"{""dataset"": ""blobs"", ""k"": 8, ""noise"": 0.24, ""weights"": ""uniform""}",71.66039399999136,4.744722999930673
+kmeans,"{""init"": ""k-means++"", ""k"": 5, ""mode"": ""map"", ""step"": 7}",290.3028639993863,4.561849000310758
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 180, ""learning_rate"": 0.09}",84.83252200039715,11.366265000106068
+classification_calculate,"{""threshold"": 0.43}",341.25024800050596,5.697395000424876
+knn,"{""dataset"": ""moons"", ""k"": 9, ""noise"": 0.26, ""weights"": ""distance""}",72.52270800017868,5.192005000026256
+kmeans,"{""init"": ""random"", ""k"": 6, ""mode"": ""plane"", ""step"": 8}",34.0756630002943,2.7001240005120053
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 200, ""learning_rate"": 0.1}",79.75802299915813,10.567166000328143
+classification_calculate,"{""threshold"": 0.48}",324.0225019999343,8.462654999675578
+knn,"{""dataset"": ""blobs"", ""k"": 10, ""noise"": 0.28, ""weights"": ""distance""}",109.56511600033991,4.578754000249319
+kmeans,"{""init"": ""random"", ""k"": 6, ""mode"": ""map"", ""step"": 9}",217.2201489993313,5.612437000309001
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 220, ""learning_rate"": 0.11}",280.8370799994009,7.587811999655969
+classification_calculate,"{""threshold"": 0.53}",261.86083999982657,6.473487999755889
+knn,"{""dataset"": ""moons"", ""k"": 11, ""noise"": 0.3, ""weights"": ""uniform""}",117.06605000017589,4.705593999460689
+kmeans,"{""init"": ""k-means++"", ""k"": 7, ""mode"": ""plane"", ""step"": 10}",34.347243000411254,3.021045000423328
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 240, ""learning_rate"": 0.12}",79.24646500032395,6.9818319998375955
+classification_calculate,"{""threshold"": 0.58}",254.81418799972744,5.904364000343776
+knn,"{""dataset"": ""blobs"", ""k"": 12, ""noise"": 0.32, ""weights"": ""uniform""}",69.90502200005722,4.855618999499711
+kmeans,"{""init"": ""k-means++"", ""k"": 7, ""mode"": ""map"", ""step"": 11}",187.98035199961305,4.374907999590505
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 260, ""learning_rate"": 0.13}",82.7055179997842,6.741500999851269
+classification_calculate,"{""threshold"": 0.63}",302.1592420000161,8.110386999760522
+knn,"{""dataset"": ""moons"", ""k"": 13, ""noise"": 0.34, ""weights"": ""distance""}",110.78218500006187,3.9407269996445393
+kmeans,"{""init"": ""random"", ""k"": 8, ""mode"": ""plane"", ""step"": 12}",29.857419000109076,3.4325440001339302
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 280, ""learning_rate"": 0.14}",81.73893700040935,12.93210700077907
+classification_calculate,"{""threshold"": 0.68}",313.4325629998784,7.272359000126016
+knn,"{""dataset"": ""blobs"", ""k"": 14, ""noise"": 0.36, ""weights"": ""distance""}",78.04460899933474,4.061788999933924
+kmeans,"{""init"": ""random"", ""k"": 8, ""mode"": ""map"", ""step"": 13}",182.57302299934963,5.993379000756249
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 300, ""learning_rate"": 0.15}",86.41455599990877,8.580994999647373
+classification_calculate,"{""threshold"": 0.73}",342.84866899997724,6.252878999475797
+knn,"{""dataset"": ""moons"", ""k"": 15, ""noise"": 0.38, ""weights"": ""uniform""}",95.80239200022334,4.468048000489944
+kmeans,"{""init"": ""k-means++"", ""k"": 9, ""mode"": ""plane"", ""step"": 14}",36.7556869996406,3.1872449999355013
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 320, ""learning_rate"": 0.16}",101.81631199975527,8.299371000248357
+classification_calculate,"{""threshold"": 0.78}",287.98577199995634,5.68015800035937
+knn,"{""dataset"": ""blobs"", ""k"": 16, ""noise"": 0.4, ""weights"": ""uniform""}",86.31076099936763,4.45302600019204
+kmeans,"{""init"": ""k-means++"", ""k"": 9, ""mode"": ""map"", ""step"": 15}",382.7892740000607,4.9311339998894255
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 340, ""learning_rate"": 0.17}",79.53610899949126,7.69940099962696
+classification_calculate,"{""threshold"": 0.83}",278.5012039994399,6.0076600002503255
+knn,"{""dataset"": ""moons"", ""k"": 17, ""noise"": 0.42, ""weights"": ""distance""}",85.0132229998053,4.042298999593186
+kmeans,"{""init"": ""random"", ""k"": 10, ""mode"": ""plane"", ""step"": 16}",31.440415999895777,2.985673000694078
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 360, ""learning_rate"": 0.18}",94.85633199983567,7.73038599982101
+classification_calculate,"{""threshold"": 0.88}",291.70880600031523,5.741338999541767
+knn,"{""dataset"": ""blobs"", ""k"": 18, ""noise"": 0.44, ""weights"": ""distance""}",95.37253999951645,3.9876159999039373
+kmeans,"{""init"": ""random"", ""k"": 10, ""mode"": ""map"", ""step"": 17}",174.86709400054679,4.408927999975276
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 380, ""learning_rate"": 0.19}",76.76322299994354,6.427620000067691
+classification_calculate,"{""threshold"": 0.93}",265.4064580001432,6.172327000058431
+knn,"{""dataset"": ""moons"", ""k"": 19, ""noise"": 0.46, ""weights"": ""uniform""}",79.74112299962144,5.365295000046899
+kmeans,"{""init"": ""k-means++"", ""k"": 2, ""mode"": ""plane"", ""step"": 18}",32.73750799962727,3.9150469992819126
+gradient_descent_calculate,"{""initial_b"": 0, ""initial_w"": 0, ""iterations"": 400, ""learning_rate"": 0.2}",79.2631860003894,9.044737999829522
+classification_calculate,"{""threshold"": 0.98}",305.1346920001379,5.5098020002333215
+knn,"{""dataset"": ""blobs"", ""k"": 20, ""noise"": 0.48, ""weights"": ""uniform""}",88.55293600026926,4.633105999346299
+kmeans,"{""init"": ""k-means++"", ""k"": 2, ""mode"": ""map"", ""step"": 19}",200.8752480005569,4.858113000409503
