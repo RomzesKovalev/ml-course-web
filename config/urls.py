@@ -22,5 +22,7 @@ urlpatterns = [
     path("sandbox/", sandbox.sandbox_home, name="sandbox"),
     path("sandbox/dataset/<int:dataset_id>/", sandbox.dataset_detail, name="sandbox_dataset"),
     path("sandbox/dataset/<int:dataset_id>/download/", sandbox.download, name="sandbox_download"),
+    path("sandbox/dataset/<int:dataset_id>/categories/<int:position>/",
+         sandbox.frequencies, name="sandbox_frequencies"),
     path("sandbox/run/<int:run_id>/", sandbox.run_detail, name="sandbox_run"),
 ]

@@ -18,7 +18,7 @@
     });
     task.addEventListener("change", chooseModels);
     chooseModels();
-    slider.oninput = () => { byId("part").textContent = slider.value + "%"; };
+    slider.oninput = () => { byId("part").textContent = Math.round(Number(slider.value) * 100) + "%"; };
     slider.oninput();
     byId("training").addEventListener("submit", () => {
         byId("busy").textContent = "Обучение модели…";

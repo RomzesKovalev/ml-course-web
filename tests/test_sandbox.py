@@ -34,7 +34,7 @@ def upload(client, path):
 
 
 def params(model="LogisticRegression", task="classification", **overrides):
-    data = dict(model_name=model, task_type=task, target_column="target", test_size=20)
+    data = dict(model_name=model, task_type=task, target_column="target", test_size=0.2)
     return {**data, **overrides}
 
 
@@ -142,7 +142,7 @@ def test_eda_and_missing(student, files):
 
 
 @pytest.mark.parametrize("change", [
-    {"test_size": 9}, {"test_size": 51}, {"test_size": "a"},
+    {"test_size": 0.09}, {"test_size": 0.51}, {"test_size": "a"},
     {"model_name": "LinearRegression"}, {"target_column": "absent"},
     {"task_type": "bad"}, {"model_name": "absent"},
 ])
@@ -223,3 +223,22 @@ def test_rare_class_and_invalid_target():
         train(df, "y", "classification", "LogisticRegression", .2)
     with pytest.raises(TrainingError, match="числовые"):
         train(df, "y", "regression", "LinearRegression", .2)
+
+
+def test_full_frequencies_and_access(student, django_user_model):
+    raw = "code,x\n" + "".join(f"name{i},{i}\n" for i in range(60))
+    upload_file = SimpleUploadedFile("categories.csv", raw.encode())
+    url = student.post(reverse("sandbox"), {"file": upload_file}).url
+    path = reverse("sandbox_frequencies", args=[SandboxDataset.objects.get().pk, 0])
+    assert path in student.get(url).content.decode()
+    assert len(student.get(path + "?page=2").context["page"]) == 10
+    student.force_login(django_user_model.objects.create_user(username="visitor"))
+    assert student.get(path).status_code == 404
+
+
+def test_history_and_limits(student, files):
+    url = upload(student, files / "iris.csv").url
+    for part in [.1, .5]:
+        run_url = student.post(url, params(test_size=part)).url
+        assert student.get(run_url).context["run"].test_size == part
+    assert len(student.get(reverse("sandbox")).context["runs"]) == 2

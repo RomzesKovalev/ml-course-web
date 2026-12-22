@@ -41,7 +41,7 @@
         {% if frequencies %}<h3>Частоты категорий</h3>{% endif %}
         {% for col, total, counts in frequencies %}
         <details><summary>{{ col }} · {{ total }} значений</summary>
-            {% if total > 20 %}<p>Показаны 20 самых частых значений.</p>{% endif %}
+            {% if total > 20 %}<p>Показаны 20 самых частых значений. <a href="{% url 'sandbox_frequencies' dataset.pk forloop.counter0 %}">Все значения →</a></p>{% endif %}
             <table class="grid"><thead><tr><th>Значение</th><th>Число строк</th></tr></thead>
                 <tbody>{% for val, n in counts %}<tr><td>{{ val|truncatechars:80 }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
             </table>
@@ -75,7 +75,7 @@
                 {% for field in form %}
                 <div>
                     <label for="{{ field.id_for_label }}">{{ field.label }}
-                        {% if field.name == "test_size" %}<output id="part">{{ field.value }}%</output>{% endif %}
+                        {% if field.name == "test_size" %}<output id="part" for="id_test_size"></output>{% endif %}
                     </label>
                     {{ field }}{{ field.errors }}
                     {% if field.name == "test_size" %}<div class="limits"><span>10%</span><span>50%</span></div>{% endif %}
