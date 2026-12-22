@@ -155,3 +155,7 @@ CACHES = {
         },
     }
 }
+
+# Файлы открывает только сервер после проверки владельца.
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"
