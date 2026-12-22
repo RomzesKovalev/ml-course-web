@@ -1,4 +1,4 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -111,6 +111,7 @@
  	    color: #495057;
 	}
     </style>
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}">
 </head>
 
 <body>
@@ -119,6 +120,11 @@
     <div class="container">
 
         <a class="navbar-brand" href="{% url 'home' %}">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" fill="#3268db" rx="8"/>
+                <path d="M6 24L26 8" stroke="#fff" stroke-width="2.2"/>
+                <g fill="#c6f4f2"><circle cx="8" cy="15" r="2.4"/><circle cx="17" cy="9" r="2.4"/><circle cx="22" cy="20" r="2.4"/></g>
+            </svg>
             Машинное обучение
         </a>
 
@@ -135,19 +141,19 @@
 
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">
+                    <a class="nav-link" {% if request.path == '/' or '/courses/' in request.path %}aria-current="page"{% endif %} href="{% url 'home' %}">
                         Учебные модули
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'demos' %}">
+                    <a class="nav-link" {% if '/demos/' in request.path %}aria-current="page"{% endif %} href="{% url 'demos' %}">
                         Демонстрации
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'sandbox' %}">
+                    <a class="nav-link" {% if '/sandbox/' in request.path %}aria-current="page"{% endif %} href="{% url 'sandbox' %}">
                         Песочница
                     </a>
                 </li>
@@ -215,6 +221,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        if (!window.renderMathInElement || document.querySelector("main .lab")) return;
         renderMathInElement(document.querySelector("main"), {
             delimiters: [
                 {left: "$$", right: "$$", display: true},

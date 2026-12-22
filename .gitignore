@@ -55,3 +55,6 @@ Thumbs.db
 *.tmp
 *.bak
 *~
+
+# Генерируемые данные для проверки песочницы
+/data/sandbox_samples/

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ dataset.original_name }} · Песочница{% endblock %}
+{% block content %}
+<div class="lab" hx-disable>
+    <a class="back" href="{% url 'sandbox' %}">← Мои наборы данных</a>
+    <h1>{{ dataset.original_name }}</h1>
+    {% if missing %}
+    <div class="alert alert-danger" role="alert">Файл недоступен. Вернитесь в песочницу и загрузите его ещё раз.</div>
+    {% else %}
+    <div class="toolbar">
+        <p>{{ dataset.row_count }} строк · {{ dataset.column_count }} столбцов · {{ dataset.file_size|filesizeformat }}
+            · {% if dataset.encoding == "cp1251" %}Windows-1251{% else %}UTF-8{% endif %} · Разделитель «{{ dataset.delimiter }}»</p>
+        <a href="{% url 'sandbox_download' dataset.pk %}">Скачать CSV</a>
+        <a href="#train" class="btn btn-primary">К обучению ↓</a>
+    </div>
+    <section class="sheet">
+        <h2>Первые строки</h2>
+        <div class="table-responsive"><table class="grid">
+            <thead><tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell|truncatechars:80 }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+    <section class="sheet" id="stats">
+        <h2>Разведочный анализ</h2>
+        <div class="table-responsive"><table class="grid">
+            <thead><tr><th>Столбец</th><th>Тип данных</th><th>Пропуски</th><th>Уникальные значения</th></tr></thead>
+            <tbody>{% for col, dtype, missing_count, unique in types %}
+            <tr><td>{{ col }}</td><td>{{ dtype }}</td><td>{{ missing_count }}</td><td>{{ unique }}</td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+        {% if statistics %}
+        <h3>Описательная статистика</h3>
+        <div class="table-responsive"><table class="grid">
+            <thead><tr><th>Признак</th><th>Число</th><th>Среднее</th><th>Станд. откл.</th><th>Мин.</th><th>25%</th><th>Медиана</th><th>75%</th><th>Макс.</th></tr></thead>
+            <tbody>{% for col, values in statistics %}<tr><td>{{ col }}</td>
+            {% for value in values %}<td>{% if value != value %}—{% elif forloop.first %}{{ value|floatformat:0 }}{% else %}{{ value|floatformat:"-4" }}{% endif %}</td>{% endfor %}
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<p>В таблице нет числовых признаков. Для обучения добавьте хотя бы один.</p>{% endif %}
+        {% if frequencies %}<h3>Частоты категорий</h3>{% endif %}
+        {% for col, total, counts in frequencies %}
+        <details><summary>{{ col }} · {{ total }} значений</summary>
+            {% if total > 20 %}<p>Показаны 20 самых частых значений. <a href="{% url 'sandbox_frequencies' dataset.pk forloop.counter0 %}">Все значения →</a></p>{% endif %}
+            <table class="grid"><thead><tr><th>Значение</th><th>Число строк</th></tr></thead>
+                <tbody>{% for val, n in counts %}<tr><td>{{ val|truncatechars:80 }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </details>{% endfor %}
+    </section>
+    {% if charts.histograms or charts.correlation %}
+    <section class="sheet" id="plots">
+        <h2>Распределения и связи</h2>
+        <div class="plot-pair">
+            {% if charts.histograms %}
+            <div><label for="hist-column">Столбец гистограммы</label>
+                <select id="hist-column" class="form-select">
+                    {% for name in charts.histograms %}<option>{{ name }}</option>{% endfor %}
+                </select>
+                <div id="hist" class="graph"></div>
+            </div>{% endif %}
+            {% if charts.correlation %}
+            <div><p>Коэффициент от −1 до 1. Пустая ячейка означает, что связь не удалось вычислить.</p>
+                <div class="table-responsive"><div id="corr" class="graph"></div></div>
+            </div>{% endif %}
+        </div>
+    </section>
+    {% endif %}
+    <section class="sheet" id="train">
+        <h2>Обучение модели</h2>
+        <p>Выберите, что нужно предсказать. Тип задачи предложен автоматически, его можно изменить.</p>
+        <form action="#train" method="post" id="training">
+            {% csrf_token %}
+            {% if form.errors %}<div role="alert" class="alert alert-danger">Проверьте параметры. {{ form.non_field_errors }}</div>{% endif %}
+            <div class="fields">
+                {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}
+                        {% if field.name == "test_size" %}<output id="part" for="id_test_size"></output>{% endif %}
+                    </label>
+                    {{ field }}{{ field.errors }}
+                    {% if field.name == "test_size" %}<div class="limits"><span>10%</span><span>50%</span></div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <p class="hint">Используются числовые признаки, кроме цели. Строки без цели исключаются. Пропуски в признаках заменяются медианами обучающей выборки.</p>
+            <button class="btn btn-primary" type="submit">Обучить модель →</button>
+            <span id="busy" role="status"></span>
+        </form>
+    </section>
+    {{ charts|json_script:"charts" }}
+    {{ choices|json_script:"options" }}
+    <script defer src="{% static 'js/sandbox.js' %}"></script>
+    {% endif %}
+</div>
+{% endblock %}

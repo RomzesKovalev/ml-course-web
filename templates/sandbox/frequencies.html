@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Частоты · {{ column }}{% endblock %}
+{% block content %}
+<div class="lab" hx-disable>
+    <a class="back" href="{% url 'sandbox_dataset' dataset.pk %}#stats">← {{ dataset.original_name }}</a>
+    <h1>Частоты значений</h1>
+    <p class="leadtext">Столбец «{{ column }}» · Без пропусков · Уникальных значений {{ page.paginator.count }}</p>
+    <section class="sheet">
+        <nav class="toolbar" aria-label="Страницы частот">
+            {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+            <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее →</a>{% endif %}
+        </nav>
+        <table class="grid">
+            <thead><tr><th>Значение</th><th>Число строк</th></tr></thead>
+            <tbody>{% for value, count in page %}<tr><td>{{ value }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}
